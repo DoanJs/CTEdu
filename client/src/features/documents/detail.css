@@ -1,0 +1,46 @@
+.bank-editor.dd-modal{padding:0;display:flex;flex-direction:column;overflow:hidden;max-height:90dvh;background:#fffcf5;color:#503a30}.dd-header{display:flex;align-items:center;gap:12px;padding:16px 22px;background:#fff9e8;border-bottom:1px solid #eee1c6;flex-shrink:0}.dd-header h2{flex:1;margin:0;font-size:20px;min-width:0}.dd-header button,.dd-meta span{display:inline-flex;align-items:center;gap:6px}.dd-emblem{display:grid;place-items:center;background:#ffedb4;color:#946719;border-radius:12px;padding:10px}.dd-reports .dd-emblem{background:#fce4eb;color:#b74870}.dd-profile{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 22px;background:white;border-bottom:1px solid #eee5d5;flex-shrink:0}.dd-person{display:flex;align-items:center;gap:10px;flex:1}.dd-person div{display:grid;gap:3px}.dd-person small,.dd-meta{color:#806e60}.dd-meta{display:flex;gap:14px;flex-wrap:wrap;width:100%;font-size:13px}.dd-body{overflow:auto;min-height:0;padding:16px 22px;overscroll-behavior:contain}.dd-modal .plan-item,.dd-modal .plan-item:nth-of-type(even){background:#fff;border:1px solid #eadfc9;padding:14px;margin:0 0 14px;border-radius:14px;overflow-wrap:anywhere}.dd-goal-title{display:flex;align-items:center;gap:10px;background:#fff2cb;border-radius:9px;padding:10px;margin-bottom:14px}.dd-goal-title strong{flex:1}.dd-goal-title span,.dd-goal-title small{background:#f9e2a0;border-radius:7px;padding:5px 9px}.dd-reports .dd-goal-title{background:#fdf0f3}.dd-reports .dd-goal-title span,.dd-reports .dd-goal-title small{background:#f7dce5}.dd-text,.dd-support{display:flex;align-items:flex-start;gap:10px;padding:8px 0}.dd-text svg,.dd-support svg{flex-shrink:0;color:#a47b32}.dd-text small{font-weight:600;color:#80652f}.dd-text p{margin:4px 0!important}.dd-support{background:#edf5ec;border-radius:8px;padding:10px}.dd-outcome{padding:9px;border-radius:8px;background:#f0f1f4}.dd-outcome.achieved{background:#e1f4e7;color:#286840}.dd-outcome.progress{background:#e5effb;color:#315e92}.dd-outcome.support{background:#fff0cf;color:#80591a}.dd-modal .report-progress progress{height:9px;accent-color:#c58b20}.dd-history{background:white;border:1px solid #eadfc9;border-radius:12px;padding:12px;margin:12px 0}.dd-history summary{cursor:pointer;font-weight:600}.dd-history-row{padding:12px 0;border-top:1px solid #eee5d5;margin-top:10px}.dd-history-row small{display:block;color:#806e60;margin-top:5px}.dd-modal .vh-card{background:white;border:1px solid #eadfc9;border-radius:10px;padding:12px}.dd-modal .toolbar{gap:8px}.dd-modal button svg{flex-shrink:0}@media(max-width:600px){.bank-editor.dd-modal{width:100%!important;max-height:94dvh;border-radius:14px}.dd-header{padding:10px 12px;gap:8px}.dd-header h2{font-size:16px}.dd-header button{padding:8px}.dd-emblem{padding:6px}.dd-profile{padding:10px 12px;gap:8px}.dd-profile .hh-identity{width:100%}.dd-body{padding:12px}.dd-modal .plan-item{padding:10px}.dd-meta{gap:10px}}
+
+/* Phase 14.9.3: shared responsive document grid */
+.bank-editor.dd-modal,.parent-modal-overlay .parent-modal{width:min(90vw,1600px);max-width:1600px;max-height:90dvh;border-radius:20px;background:#fff;}
+.hh-goal-grid{--goal-columns:minmax(0,14fr) minmax(0,31fr) minmax(0,30fr) minmax(0,25fr);border:1px solid #e9dfd2;border-radius:12px;overflow:hidden;margin:12px 0;background:white;color:#503a30;}
+.hh-report-grid{--goal-columns:minmax(0,12fr) minmax(0,23fr) minmax(0,20fr) minmax(0,12fr) minmax(0,33fr);}
+.hh-goal-head,.hh-goal-row{display:grid;grid-template-columns:var(--goal-columns);align-items:stretch;}
+.hh-goal-head{background:#fff1c9;font-weight:700;}.hh-report-grid .hh-goal-head{background:#fce8ef;}
+.hh-goal-head>span,.hh-goal-row>div{padding:12px;min-width:0;overflow-wrap:anywhere;border-right:1px solid #eee5d9;white-space:pre-wrap;}
+.hh-goal-row{border-top:1px solid #eee5d9;}.hh-goal-row>div:last-child,.hh-goal-head>span:last-child{border-right:0;}.hh-target{font-weight:600;}.hh-target small{font-weight:400;color:#806e60;}.hh-goal-row textarea,.hh-goal-row select{width:100%;min-width:0;box-sizing:border-box;}.hh-total textarea{resize:vertical;min-height:100px;}.hh-total .hh-ai-trigger{display:flex;margin:6px 0 0 auto;}
+@media(max-width:760px){.bank-editor.dd-modal,.parent-modal-overlay .parent-modal{width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px);max-height:94dvh;border-radius:14px;}.hh-goal-grid{border:0;background:transparent;overflow:visible;}.hh-goal-head{display:none;}.hh-goal-row{display:flex;flex-direction:column;gap:8px;border:1px solid #eadfc9;border-radius:14px;padding:12px;margin-bottom:12px;background:white;}.hh-goal-row>div{border:0;padding:8px;border-radius:8px;}.hh-field{background:#fff0c4;font-weight:700;}.hh-report-grid .hh-field,.hh-total{background:#fceef3;}.hh-strategy,.hh-support{background:#fff8e7;}.hh-goal-row [data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#80652f;}}
+
+/* Phase 14.9.3 UI refinement: scoped to plan/report detail dialogs. */
+@media (min-width: 761px) {
+  .bank-editor.plan-editor.dd-modal {
+    box-sizing: border-box;
+    width: calc(100vw - 200px) !important;
+    max-width: none;
+    min-width: 0;
+  }
+  .dd-modal .hh-goal-head > span {
+    display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .bank-editor.plan-editor.dd-modal { width: calc(100vw - 64px) !important; }
+}
+.dd-modal .hh-target .hh-level-badge {
+  display: inline-block; white-space: nowrap; vertical-align: baseline;
+  padding: 2px 8px; margin-left: 4px; border-radius: 6px;
+  background: #ffedb5; color: #805719; font-weight: 700;
+}
+.dd-reports .hh-target .hh-level-badge { background: #f9dce8; color: #a33c66; }
+.dd-modal .hh-support-edit { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.dd-modal .hh-support-edit .support-required { flex: 0 0 auto; font-weight: 700; line-height: 1; }
+.dd-modal .hh-support-edit select { flex: 1 1 0; min-width: 0; width: 0; }
+
+/* Phase 14.9.3.2: separate desktop numbering; mobile unchanged. */
+.dd-modal .hh-mobile-stt{display:none;}
+@media(min-width:761px){
+ .dd-plans .hh-goal-grid{--goal-columns:minmax(44px,5fr) minmax(0,12fr) minmax(0,32fr) minmax(0,29fr) minmax(0,22fr);}
+ .dd-reports .hh-report-grid{--goal-columns:minmax(44px,5fr) minmax(0,11fr) minmax(0,23fr) minmax(0,19fr) minmax(0,12fr) minmax(0,30fr);}
+ .dd-modal .hh-goal-row>.hh-stt{text-align:center;padding-inline:4px;}
+}
+@media(max-width:760px){.dd-modal .hh-goal-row>.hh-stt{display:none;}.dd-modal .hh-mobile-stt{display:inline;}}
+.dd-reports .hh-total textarea.hh-auto-summary{display:block;min-height:100px;max-height:none;overflow-y:hidden;resize:none;box-sizing:border-box;}

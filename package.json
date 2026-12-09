@@ -1,0 +1,1 @@
+{"name":"ctedu","version":"1.0.0","private":true,"workspaces":["client","functions"],"scripts":{"dev":"npm run dev -w client","build":"npm run build -w client && npm run build -w functions","typecheck":"npm run typecheck -w client && npm run build -w functions"}}

@@ -1,0 +1,28 @@
+.hh-cart-workspace{--work-border:#c9deed;--work-muted:#52677d;color:#102653}
+.hh-cart-workspace .cart-table th{background:#d8edfc;color:#102653}
+.hh-cart-workspace .cart-table tbody tr{cursor:pointer}
+.hh-cart-workspace .cart-table tbody tr:nth-child(odd){background:#edf6fd}
+.hh-cart-workspace .cart-table tbody tr:nth-child(even){background:#fbf3e7}
+.hh-cart-workspace .cart-table tbody tr.hh-selected{background:#d5eaff;box-shadow:inset 3px 0 #086bc5}
+.hh-cart-workspace .cart-table td{border-bottom-color:#dbe6ed;vertical-align:middle}
+.hh-cart-workspace input[type=checkbox]{accent-color:#086bc5}
+.hh-cart-workspace .level{background:#d8edfc;color:#084da5}
+.hh-cart-workspace .hh-work-search{color:#086bc5}
+.hh-cart-workspace .hh-work-search:focus-within{outline-color:#086bc5}
+.hh-cart-workspace .actionbar{background:#edf6fd;border-color:#c9deed;flex-wrap:wrap}
+.hh-cart-workspace .actionbar .yellow{background:#086bc5;color:white;border-color:#086bc5}
+.hh-cart-workspace .actionbar button:disabled{opacity:.55}
+.hh-cart-workspace .cart-table button{cursor:pointer}
+@media(max-width:760px){
+.hh-cart-workspace .cart-table thead{background:#d8edfc}
+.hh-cart-workspace .cart-table tbody tr{margin:0 0 12px;grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"check field level" "number goal goal" "strategy strategy strategy" "actions actions actions";border-color:#c9deed;overflow:hidden}
+.hh-cart-workspace .cart-table tbody tr.hh-selected{border-color:#086bc5;box-shadow:0 0 0 1px #086bc5;background:#d5eaff}
+.hh-cart-workspace .cart-table tbody td:nth-child(1){position:static;grid-area:check;width:auto;display:flex;align-items:center;justify-content:center;background:#d8edfc}
+.hh-cart-workspace .cart-table tbody td:nth-child(2){position:static;grid-area:number;width:auto;padding-top:13px;color:#52677d}
+.hh-cart-workspace .cart-table tbody td:nth-child(3){justify-content:flex-start;min-width:0;border-radius:0}
+.hh-cart-workspace .cart-table tbody td:nth-child(4){padding-left:4px}
+.hh-cart-workspace .cart-table tbody td.strategy{color:#294b70;border-top-color:#c9deed}
+.hh-cart-workspace .cart-table tbody td.strategy:before,.hh-cart-workspace .hh-cart-mobile-label{color:#52677d}
+.hh-cart-workspace .cart-table tbody td:nth-child(7) button{color:#084da5;background:#edf6fd;border-color:#c9deed}
+.hh-cart-workspace .cart-table tbody td:nth-child(7) button:last-child{color:#a34450;background:#fbe5e5;border-color:#f2d6df}
+}

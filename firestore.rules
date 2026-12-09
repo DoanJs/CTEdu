@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+
+  function signed(){return request.auth != null;}
+  function user(){return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;}
+  function active(){return signed() && user().status == 'active';}
+  function global(p){return active() && p in user().globalPermissions;}
+  function center(p,c){return active() && exists(/databases/$(database)/documents/users/$(request.auth.uid)/centerGrants/$(c)) && p in get(/databases/$(database)/documents/users/$(request.auth.uid)/centerGrants/$(c)).data.permissions;}
+  function childGrant(p,id){let path=/databases/$(database)/documents/users/$(request.auth.uid)/childGrants/$(id);return exists(path) && get(path).data.status == 'active' && p in get(path).data.permissions;}
+  function scoped(p,id,c){return active() && (global(p) || childGrant(p,id) || center(p,c));}
+  match /users/{uid} {allow get: if signed() && request.auth.uid == uid; allow list: if global('users.manage'); allow write: if false;
+   match /notifications/{id} {allow read: if active() && request.auth.uid == uid; allow write: if false;}
+   match /{grantType}/{id} {allow get,list: if active() && request.auth.uid == uid && grantType in ['childGrants','centerGrants']; allow write: if false;}}
+  match /children/{id} {allow get: if scoped('children.read',id,resource.data.centerId); allow list: if global('children.read'); allow write: if false;}
+  match /childMemberships/{id} {allow read: if global("children.assign"); allow write: if false;}
+  function bankTeacher(){return active() && 'teacher' in user().roleIds;}
+  match /fields/{id} {allow read: if global('targets.read') || (bankTeacher() && resource.data.status == 'active'); allow write: if false;}
+  match /targets/{id} {allow read: if global('targets.read') || (bankTeacher() && resource.data.status == 'active'); allow write: if false;}
+  match /carts/{childId}/items/{itemId} {allow read: if scoped('carts.read',childId,get(/databases/$(database)/documents/children/$(childId)).data.centerId); allow write: if false;}
+  match /targetContributions/{id} {allow read: if global('targets.create') || (active() && resource.data.authorId == request.auth.uid); allow write: if false;}
+  function planAccess(childId){return scoped('plans.read',childId,get(/databases/$(database)/documents/children/$(childId)).data.centerId) && (global('plans.update') || childGrant('plans.update',childId) || center('plans.update',get(/databases/$(database)/documents/children/$(childId)).data.centerId));}
+  match /plans/{planId} {allow read: if planAccess(resource.data.childId); allow write: if false;
+   match /versions/{versionId} {allow read: if planAccess(get(/databases/$(database)/documents/plans/$(planId)).data.childId); allow write: if false; match /items/{itemId} {allow read: if planAccess(get(/databases/$(database)/documents/plans/$(planId)).data.childId); allow write: if false;}}
+   match /reviews/{reviewId} {allow read: if planAccess(get(/databases/$(database)/documents/plans/$(planId)).data.childId); allow write: if false;}
+   match /items/{itemId} {allow read: if planAccess(get(/databases/$(database)/documents/plans/$(planId)).data.childId); allow write: if false;}}
+  function reportAccess(childId){let c=get(/databases/$(database)/documents/children/$(childId)).data.centerId;return scoped('reports.read',childId,c) && scoped('reports.update',childId,c);}
+  match /reports/{reportId} {allow read: if reportAccess(resource.data.childId); allow write: if false;
+   match /versions/{versionId} {allow read: if reportAccess(get(/databases/$(database)/documents/reports/$(reportId)).data.childId); allow write: if false; match /items/{itemId} {allow read: if reportAccess(get(/databases/$(database)/documents/reports/$(reportId)).data.childId); allow write: if false;}}
+   match /reviews/{reviewId} {allow read: if reportAccess(get(/databases/$(database)/documents/reports/$(reportId)).data.childId); allow write: if false;}
+   match /items/{itemId} {allow read: if reportAccess(get(/databases/$(database)/documents/reports/$(reportId)).data.childId); allow write: if false;}}
+  match /parentPublicationSignals/{childId} {
+   allow get: if active() && 'parent' in user().roleIds && childGrant('children.read',childId)
+    && get(/databases/$(database)/documents/childMemberships/$(childId + ':' + request.auth.uid)).data.relationship == 'parent'
+    && get(/databases/$(database)/documents/childMemberships/$(childId + ':' + request.auth.uid)).data.status == 'active';
+   allow list,write: if false;
+  }
+  function attendanceMember(childId, role){
+   let membership = childId + ':' + request.auth.uid;
+   let path = /databases/$(database)/documents/childMemberships/$(membership);
+   return active() && role in user().roleIds && childGrant('children.read',childId)
+     && exists(path) && get(path).data.status == 'active' && get(path).data.relationship == role;
+  }
+  match /attendances/{childId}/days/{date} {
+   allow read: if active() && (global('attendance.read') || attendanceMember(childId,'teacher') || attendanceMember(childId,'parent'));
+   allow write: if false;
+  }
+  match /attendances/{childId}/teaching/{date} {
+   allow read: if active() && (global('attendance.read') || attendanceMember(childId,'teacher'));
+   allow write: if false;
+  }
+  match /substituteRequests/{id} {allow read: if active() && (global('attendance.read') || ('teacher' in user().roleIds && (resource.data.fromTeacherId == request.auth.uid || resource.data.toTeacherId == request.auth.uid))); allow write: if false;}
+  match /auditLogs/{id} {allow read: if global('audit.read') && resource.data.action == 'attendance.write'; allow write: if false;}
+  match /children/{childId}/media/{mediaId} {allow read: if scoped('plans.update',childId,get(/databases/$(database)/documents/children/$(childId)).data.centerId) || (attendanceMember(childId,'parent') && resource.data.status == 'ready' && resource.data.visibility == 'shared'); allow write: if false;}
+  match /{document=**} {allow read,write: if false;}
+ }
+}

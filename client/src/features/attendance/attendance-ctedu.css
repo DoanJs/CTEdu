@@ -1,0 +1,42 @@
+/* Phase 09: scoped attendance and substitution surfaces. */
+.att-page {color:#102653;gap:18px;min-width:0}
+.att-page h2,.att-modal h3{display:flex;align-items:center;gap:9px;color:#102653;font-size:20px;margin:0}
+.att-page h2 svg,.att-modal h3 svg{color:#086bc5;flex-shrink:0}
+.att-page .att-toolbar{background:#fffdf8;border:1px solid #c9deed;border-radius:14px;padding:12px;gap:10px}
+.att-page .att-toolbar input,.att-page .att-toolbar select,.att-modal select{border:1px solid #c9deed;border-radius:9px;background:white;color:#102653;min-height:40px;font:inherit;padding:8px 10px;max-width:100%;box-sizing:border-box}
+.att-page .att-toolbar button,.att-page .att-actions button,.att-modal .att-actions button{border:1px solid #c9deed;border-radius:9px;padding:9px 13px;background:#fff;color:#315d85;font-weight:600}
+.att-page button.primary,.att-modal button.primary{background:#086bc5;color:white;border-color:#086bc5}
+.att-page .att-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.att-page .att-card,.att-modal .att-card{background:#fffdf8;border:1px solid #c9deed;border-radius:15px;padding:16px;box-shadow:0 2px 8px #153d6310}
+.att-page .att-card.hh-sub-card{background:#fffdf8!important;border-color:#c9deed!important}
+.ct-att-person{display:flex;align-items:center;gap:10px;min-width:0;margin-bottom:12px}
+.ct-att-person .hh-avatar{width:46px;height:46px;flex-basis:46px;border:2px solid white;box-shadow:0 0 0 1px #c9deed}
+.ct-att-person h3,.att-page .ct-att-person h3{font-size:15px;color:#102653;margin:0;overflow-wrap:anywhere}
+.ct-att-person small{font-size:12px;color:#52677d}
+.att-page .att-stats{gap:7px;margin-block:10px}
+.att-page .att-stats span{font-size:12px;border-radius:8px;padding:8px 10px}
+.att-page .att-stats span:last-child:not([class]){background:#e1effa;color:#205c92}
+.att-page .att-present{background:#e2f3e8;color:#237749}.att-page .att-absent{background:#fbe5e5;color:#a33d48}.att-page .att-excused{background:#fff0d6;color:#895b16}.att-page .att-boarding{background:#e9e4fa;color:#65479a}.att-page .att-unmarked{background:#eef2f6;color:#62748a}
+.ct-att-current{display:flex;align-items:center;gap:8px;padding:12px;border-radius:10px;margin:12px 0;font-size:14px}
+.att-page .att-calendar{gap:6px}.att-page .att-day{min-height:48px;border-radius:8px;border:1px solid transparent}.att-page .att-day:not(:disabled):hover{border-color:#086bc5}.att-page .att-day:focus-visible{outline:2px solid #086bc5;outline-offset:2px}
+.att-modal .parent-modal-head{background:#d8edfc;color:#102653}.att-modal .parent-modal-body{background:#fffdf8}.att-modal .att-hour-grid button{border:1px solid #c9deed;background:white;color:#315d85;min-height:44px}.att-modal .att-hour-grid .att-selected{background:#d8edfc;color:#086bc5;outline:2px solid #086bc5;outline-offset:-2px}
+.att-page .hh-hours{color:#086bc5}.att-page .hh-people{border-color:#dce8f1}.att-page .hh-sub-heading .ct-att-person{margin:0}.att-page .hh-sub-stats span{padding:12px}.att-page .att-history{overflow-wrap:anywhere}
+@media(max-width:760px){.att-page{gap:12px}.att-page .att-grid{grid-template-columns:1fr}.att-page .att-toolbar{padding:10px;gap:7px}.att-page .att-toolbar input:not([type]){flex:1 1 100%;width:100%}.att-page .att-card{padding:12px}.att-page .att-calendar{gap:4px}.att-page .att-day{min-height:43px}.att-page h2{font-size:18px}.att-page .hh-sub-stats span{padding:8px;font-size:11px}.att-modal .att-hour-grid{gap:7px}}
+
+/* Phase 09.1: compact desktop attendance dialog only. Mobile stays unchanged. */
+@media (min-width: 761px) {
+  .parent-modal-overlay > .parent-modal.att-modal {
+    width: min(520px, calc(100vw - 32px));
+    max-width: 520px;
+    border-radius: 18px;
+    box-sizing: border-box;
+  }
+  .parent-modal-overlay > .parent-modal.att-modal .parent-modal-foot {
+    background: #fbf3e7;
+    border-top: 1px solid #c9deed;
+  }
+  .parent-modal-overlay > .parent-modal.att-modal .parent-modal-body {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

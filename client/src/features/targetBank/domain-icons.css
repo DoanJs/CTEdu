@@ -1,0 +1,31 @@
+/* CTEdu illustrated fields, scoped to TargetBank. */
+.hh-bank-workspace .domains{display:grid;grid-template-columns:repeat(9,minmax(92px,1fr));overflow-x:auto;gap:8px;padding:5px 4px 12px}
+.hh-bank-workspace .domains .domain{background:#fffcf6!important;border:1px solid #d7e4ee;color:#102653;min-width:0;min-height:126px;padding:7px 4px;gap:4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.hh-bank-workspace .domains .domain:nth-child(odd){background:#eaf5fd!important}
+.hh-bank-workspace .domains .domain.active{border:2px solid #086bc5;box-shadow:0 0 0 2px #d8edfc;color:#084da5}
+.hh-bank-workspace .domain .ct-domain-art{display:flex;align-items:center;justify-content:center;width:100%;height:76px;font-size:40px;background:transparent;flex:none}
+.hh-bank-workspace .ct-domain-art img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.hh-bank-workspace .domain b{font-size:12px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.hh-bank-workspace .domain small{font-size:11px;margin-top:auto}
+@media(max-width:760px){.hh-bank-workspace .domains{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 24px)/4);overflow-x:auto;scroll-snap-type:x proximity;gap:8px}.hh-bank-workspace .domains .domain{scroll-snap-align:start;min-height:116px}.hh-bank-workspace .domain .ct-domain-art{height:62px}.hh-bank-workspace .domain b{font-size:11px}.hh-bank-workspace .domain small{font-size:10px}}
+.hh-bank-workspace .domain .ct-domain-progress{display:flex;flex-direction:column;gap:4px;width:100%;margin-top:3px;background:none;padding:0;height:auto;min-width:0}
+.ct-progress-track{display:block;width:100%;height:6px;border-radius:10px;background:#d7e3eb;overflow:hidden}.ct-progress-track>span{display:block;height:100%;background:#086bc5;border-radius:10px}.ct-progress-label{font-size:10px;color:#52677d;line-height:1.2;text-align:center;white-space:normal}
+.hh-bank-workspace .ct-selectable-row{cursor:pointer}.hh-bank-workspace .ct-selectable-row:hover td{box-shadow:inset 0 0 0 999px #086bc509}
+.ct-art-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ct-art-choices button{display:flex;flex-direction:column;gap:4px;padding:8px 4px;border:1px solid #c4dff1;border-radius:12px;background:#fbf3e7;color:#102653;font-size:12px;white-space:normal;min-width:0}.ct-art-choices button[aria-pressed=true]{border:2px solid #086bc5;background:#d8edfc}.ct-art-choices img{width:100%;height:76px;object-fit:contain;mix-blend-mode:multiply}.ct-art-picker .hh-bank-preview{background:#eaf5fd;color:#102653}.ct-art-picker .hh-bank-preview img{width:100px;height:100px;object-fit:contain;mix-blend-mode:multiply}
+
+/* Phase 04.1: compact progress caption, matching target count. */
+.hh-bank-workspace .domain .ct-domain-progress .ct-progress-label{display:block;width:100%;min-width:0;height:auto;padding:0;background:none;font-size:11px;font-weight:400;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;color:#52677d}
+.ct-art-picker .ct-art-choices{max-height:320px;overflow-y:auto;overscroll-behavior:contain;padding:3px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+@media(max-width:760px){.hh-bank-workspace .domain .ct-domain-progress .ct-progress-label{font-size:10px}.ct-art-picker .ct-art-choices{max-height:240px;grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Phase 04.2: spacious picker; override generic dialog button rules. */
+dialog.hh-bank-modal:has(.ct-art-picker){width:min(820px,calc(100% - 24px))}
+dialog.hh-bank-modal .ct-art-picker{display:grid;gap:14px;min-width:0}
+dialog.hh-bank-modal .ct-art-picker .ct-art-choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:6px;max-height:400px;overflow-y:auto;align-items:stretch;box-sizing:border-box}
+dialog.hh-bank-modal .ct-art-choices button{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:8px;padding:10px 6px;min-width:0;width:100%;height:auto;min-height:122px;box-sizing:border-box;border:2px solid #d6e4ef;border-radius:14px;background:#fffcf6;margin:0;white-space:normal;box-shadow:none}
+dialog.hh-bank-modal .ct-art-choices button[aria-pressed=true]{border-color:#086bc5;background:#d8edfc}
+dialog.hh-bank-modal .ct-art-choices button img{display:block;width:100%;height:80px;object-fit:contain;flex:none}
+dialog.hh-bank-modal .ct-art-choices button span{display:block;font-size:11px;line-height:1.35;text-align:center;overflow-wrap:anywhere;color:#102653}
+dialog.hh-bank-modal .ct-art-toggle{justify-self:center;padding:8px 18px;border:1px solid #b7d8ef;border-radius:12px;background:#eaf5fd;color:#086bc5;font-weight:600}
+@media(max-width:600px){dialog.hh-bank-modal:has(.ct-art-picker){width:calc(100% - 16px)}dialog.hh-bank-modal .ct-art-picker .ct-art-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px;max-height:300px}dialog.hh-bank-modal .ct-art-choices button{min-height:108px;padding:8px 4px}dialog.hh-bank-modal .ct-art-choices button img{height:66px}}
+@media(max-width:350px){dialog.hh-bank-modal .ct-art-picker .ct-art-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}

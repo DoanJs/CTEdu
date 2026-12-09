@@ -1,0 +1,16 @@
+/* Phase 14.9.3.3: shared export buttons, including approved version history. */
+.export-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.export-actions button.hh-export-word,
+.export-actions button.hh-export-pdf {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 40px; padding: 9px 15px; border: 1px solid transparent;
+  border-radius: 9px; color: #fff; font-weight: 600; white-space: nowrap;
+  transition: background-color .15s ease; cursor: pointer;
+}
+.export-actions button.hh-export-word { background: #2563eb; }
+.export-actions button.hh-export-pdf { background: #dc2626; }
+.export-actions button.hh-export-word:not(:disabled):hover { background: #1d4ed8; }
+.export-actions button.hh-export-pdf:not(:disabled):hover { background: #b91c1c; }
+.export-actions button:disabled { opacity: .6; cursor: not-allowed; }
+.export-actions button:focus-visible { outline: 2px solid #475569; outline-offset: 3px; }
+.export-actions button svg { flex-shrink: 0; }

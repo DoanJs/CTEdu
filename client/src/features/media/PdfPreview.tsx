@@ -1,0 +1,6 @@
+import {AppIcon} from '../../shared/components/AppIcon';
+import {useEffect,useRef,useState} from 'react';
+import {getDocument,GlobalWorkerOptions} from 'pdfjs-dist';
+import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+GlobalWorkerOptions.workerSrc=worker;
+export function PdfPreview({url}:{url:string}){const canvas=useRef<HTMLCanvasElement>(null);const [page,P]=useState(1),[count,C]=useState(0),[error,E]=useState('');useEffect(()=>{let live=true;const task=getDocument(url);E('');task.promise.then(async doc=>{if(!live)return;C(doc.numPages);const p=await doc.getPage(page);if(!live||!canvas.current)return;const viewport=p.getViewport({scale:1.5});const c=canvas.current;c.width=viewport.width;c.height=viewport.height;await p.render({canvasContext:c.getContext('2d')!,viewport}).promise;}).catch(()=>{if(live)E('Không thể xem PDF. Kiểm tra CORS hoặc tải file gốc.');});return()=>{live=false;void task.destroy();};},[url,page]);return <div className="pdf-preview">{error&&<p role="alert">{error}</p>}<canvas ref={canvas}/><div className="media-actions"><button disabled={page<=1} onClick={()=>P(p=>p-1)}><AppIcon symbol="‹"/></button><span>{page}/{count||'…'}</span><button disabled={page>=count} onClick={()=>P(p=>p+1)}><AppIcon symbol="›"/></button></div></div>}

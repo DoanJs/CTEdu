@@ -1,0 +1,20 @@
+/* Phase 14.6.2: scoped mobile bank cards */
+.hh-bank-workspace .hh-bank-goal-label{display:none}
+@media(max-width:760px){
+.hh-bank-workspace .hh-bank-table{width:100%;min-width:0;table-layout:auto}
+.hh-bank-workspace .hh-bank-table tbody tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"goal level" "strategy strategy" "actions actions";gap:0;margin:0 0 12px 30px;padding:0;border:1px solid #e9ddbf;border-radius:12px;background:#fff;min-width:0;overflow:visible}
+.hh-bank-workspace .hh-bank-table tbody tr.hh-selected{border-color:#ed2868;box-shadow:0 0 0 1px #ed2868;background:#fff}
+.hh-bank-workspace .hh-bank-table tbody td{display:block;width:auto;max-width:none;min-width:0;padding:0;border:0;white-space:normal;overflow-wrap:anywhere;grid-column:auto;grid-row:auto;text-align:left}
+.hh-bank-workspace .hh-bank-table tbody td:nth-child(1){position:absolute;left:-29px;top:35px;width:25px;text-align:center}
+.hh-bank-workspace .hh-bank-table tbody td:nth-child(1) input{margin:0}
+.hh-bank-workspace .hh-bank-table tbody td:nth-child(2){position:absolute;left:-30px;top:10px;width:27px;text-align:center;font-weight:700;color:#967025}
+.hh-bank-workspace .hh-bank-table tbody td:nth-child(2):before{content:none}
+.hh-bank-workspace .hh-bank-table tbody td:nth-child(3){grid-area:level;z-index:1;align-self:start;padding:9px 9px 0 0;background:transparent}
+.hh-bank-workspace .hh-bank-table tbody td:nth-child(4){grid-area:1 / 1 / 2 / -1;padding:12px 14px 14px;background:#fff2cf;border-radius:11px 11px 0 0;text-align:center;font-size:14px;font-weight:650;line-height:1.5}
+.hh-bank-workspace .hh-bank-goal-label{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 40px;margin-bottom:9px;font-size:11px;text-transform:uppercase;color:#967025}
+.hh-bank-workspace .hh-bank-table tbody td.strategy{grid-area:strategy;width:auto;max-width:none;margin:0;padding:12px 14px;font-size:13px;line-height:1.55;color:#513729;text-align:left}
+.hh-bank-workspace .hh-bank-table tbody td.strategy:before{display:block;margin-bottom:5px;font-size:12px;color:#967025}
+.hh-bank-workspace .hh-bank-table tbody td:nth-child(6):last-child{grid-area:actions;display:flex;justify-content:flex-end;padding:0 14px 12px}
+.hh-bank-workspace .hh-bank-table tbody td:nth-child(6) button{margin:0;padding:7px 11px;border-radius:8px;background:#fff5db;color:#967025;font-size:12px}
+.hh-bank-workspace .hh-bank-table .mobile-detail,.hh-bank-workspace .hh-bank-table .mobile-strategy{display:none}
+}

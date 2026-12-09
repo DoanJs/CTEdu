@@ -1,0 +1,34 @@
+import {initializeApp} from 'firebase-admin/app';
+import {onCall,HttpsError} from 'firebase-functions/v2/https';
+import {activeUser} from './security/access';
+initializeApp();
+export const getSession=onCall({region:'asia-southeast1'},async request=>{if(!request.auth)throw new HttpsError('unauthenticated','Login required');const u=await activeUser(request.auth.uid);return {uid:request.auth.uid,displayName:u.displayName,globalPermissions:u.globalPermissions || []};});
+
+export {saveChild,setChildMembership,registerChildAccount} from "./children";
+export {seedTargetFields,saveBankEntry} from './targets';
+export {mutateCart} from './cart';
+
+export {reviewTargetContribution} from './contributions';
+export {mutatePlan} from './plans';
+
+export {mutateReport} from './reports';
+export {exportApprovedDocument} from './exports';
+
+export {getParentDocuments,getParentDocument} from "./parent";
+export {saveAttendance,getAttendanceTeachers,getAttendanceHistoryNames} from './attendance';
+
+export {mutateSubstitute} from './substitutes';
+
+export {manageAccount} from "./administration";
+
+export {getAdminAudit} from "./adminAudit";
+
+export {manageMedia} from "./media";
+export {notifyPlan,notifyReport,notifySubstitute,notifyMedia,notifyMembership,resolveNotification,readNotifications} from './notifications';
+
+export {getDocumentPeople,getDocumentHistoryPeople} from "./documentPeople";
+
+export {managePushDevice,dispatchPushNotification} from './push';
+
+export {generateReportNote} from './reportAI';
+export {getParentDocumentPage} from "./parent";
