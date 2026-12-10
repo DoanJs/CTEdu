@@ -12,7 +12,7 @@ export const manageStaffAttendanceConfig=onCall({region:'asia-southeast1'},async
  const actor=(await tx.get(db.doc(`users/${uid}`))).data();
  if(actor?.status!=='active'||!actor.globalPermissions?.includes('users.manage'))throw new HttpsError('permission-denied','Không có quyền cấu hình');
  const stamp={updatedAt:FieldValue.serverTimestamp(),updatedBy:uid};
- let path:string;let value:Record<string,unknown>;
+ let path:string;let value:Record<string,unknown>;let before:Record<string,unknown>|null=null;
  if(d.action==='site'){
  path=`staffAttendanceSites/${id(d.id)}`;
  if(typeof d.active!=='boolean')return fail('Trạng thái không hợp lệ');
@@ -35,10 +35,10 @@ export const manageStaffAttendanceConfig=onCall({region:'asia-southeast1'},async
  if(staff?.status!=='active'||!staff.roleIds?.some((r:string)=>r==='teacher'||r==='admin'))return fail('Nhân sự không hợp lệ');
  if(typeof d.enabled!=='boolean')return fail('Trạng thái không hợp lệ');
  if(!(await tx.get(db.doc(`staffAttendancePolicies/${policyId}`))).exists)return fail('Không tìm thấy quy định');
- path=`staffAttendanceAssignments/${staffId}`;value={staffId,policyId,enabled:d.enabled,deviceLimit:1,...stamp};
+ path=`staffAttendanceAssignments/${staffId}`;before=(await tx.get(db.doc(path))).data()??null;value={staffId,policyId,enabled:d.enabled,deviceLimit:1,...stamp};
  }else return fail('Thao tác không hợp lệ');
  if(d.action!=='policy')tx.set(db.doc(path),value,{merge:true});
- tx.create(db.collection('staffAttendanceConfigAudit').doc(),{actorId:uid,action:d.action,path,after:value,createdAt:FieldValue.serverTimestamp()});
+ tx.create(db.collection('staffAttendanceConfigAudit').doc(),{actorId:uid,action:d.action,path,before,after:value,createdAt:FieldValue.serverTimestamp()});
  return {ok:true,path};
  });
 });

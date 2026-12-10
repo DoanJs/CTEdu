@@ -35,3 +35,11 @@ export {getParentDocumentPage} from "./parent";
 export {manageStaffAttendanceConfig} from './staffAttendanceConfig';
 
 export {manageStaffFaceReference} from './staffFaceReference';
+
+export {
+  validateStaffFace,
+  manageStaffPasskey,
+  startStaffAttendance,
+  verifyStaffPasskey,
+  finishStaffAttendance,
+} from "./staffAttendance/engine";

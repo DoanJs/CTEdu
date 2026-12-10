@@ -12,12 +12,13 @@ export const manageStaffFaceReference=onCall({region:'asia-southeast1',secrets:[
  if(actor.get('status')!=='active'||!actor.get('globalPermissions')?.includes('users.manage'))throw new HttpsError('permission-denied','Không có quyền');
  if(typeof d.staffId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(d.staffId))throw new HttpsError('invalid-argument','Nhân sự không hợp lệ');
  const staff=await db.doc(`users/${d.staffId}`).get();
- if(staff.get('status')!=='active'||!staff.get('roleIds')?.some((x:string)=>['admin','teacher'].includes(x)))throw new HttpsError('failed-precondition','Nhân sự không hoạt động');
+ if(!staff.exists||(!['history','view'].includes(d.action)&&(staff.get('status')!=='active'||!staff.get('roleIds')?.some((x:string)=>['admin','teacher'].includes(x)))))throw new HttpsError('failed-precondition','Nhân sự không hoạt động');
  const ref=db.doc(`staffFaceReferences/${d.staffId}`),root=await ref.get();
  if(d.action==='status')return {version:root.get('latestVersion')??0,status:root.get('status')??'missing'};
+ if(d.action==='history'){const [versions,embeddings]=await Promise.all([ref.collection('versions').orderBy('version','desc').get(),ref.collection('embeddings').select('modelVersion').get()]);const validated=new Set(embeddings.docs.map(x=>x.id));return {latestVersion:root.get('latestVersion')??0,versions:versions.docs.map(x=>({version:x.get('version'),status:validated.has(x.id)?'validated':x.get('status'),createdAt:x.get('createdAt')?.toMillis()??null,createdBy:x.get('createdBy')??'',sizeBytes:x.get('sizeBytes')??0}))};}
  const c=JSON.parse(config.value()),s3=new S3Client({region:'auto',endpoint:`https://${c.r2AccountId}.r2.cloudflarestorage.com`,credentials:{accessKeyId:c.r2AccessKeyId,secretAccessKey:c.r2SecretAccessKey},requestChecksumCalculation:'WHEN_REQUIRED',responseChecksumValidation:'WHEN_REQUIRED'});
  if(d.action==='view'){
- const v=await ref.collection('versions').doc(`v${root.get('latestVersion')}`).get();if(!v.exists)throw new HttpsError('not-found','Chưa có ảnh');
+ const version=d.version??root.get('latestVersion');if(!Number.isInteger(version)||version<1)throw new HttpsError('invalid-argument','Phiên bản không hợp lệ');const v=await ref.collection('versions').doc(`v${version}`).get();if(!v.exists)throw new HttpsError('not-found','Chưa có ảnh');
  await db.collection('staffAttendanceConfigAudit').add({actorId:uid,action:'face.view',staffId:d.staffId,version:v.get('version'),createdAt:FieldValue.serverTimestamp()});
  return {url:await getSignedUrl(s3,new GetObjectCommand({Bucket:c.r2Bucket,Key:v.get('objectKey'),ResponseCacheControl:'private, no-store'}),{expiresIn:120})};
  }
