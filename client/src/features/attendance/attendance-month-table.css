@@ -1,0 +1,19 @@
+/* Phase 09.8.4: monthly table only */
+.ct-month-scroll{max-width:100%;overflow:auto;max-height:70vh;border:1px solid #d6e2eb;border-radius:14px;background:#fff;isolation:isolate;}
+.ct-month-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:13px;color:#29465c;}
+.ct-month-table th,.ct-month-table td{box-sizing:border-box;border-right:1px solid #e5ebef;border-bottom:1px solid #e5ebef;padding:5px;min-width:66px;text-align:center;vertical-align:middle;}
+.ct-month-table thead th{position:sticky;top:0;z-index:3;background:#e5eff8;height:48px;white-space:nowrap;}
+.ct-month-table thead small{display:block;font-size:11px;color:#60778a;}
+.ct-month-table thead .ct-month-weekend{background:#f3e8d7;}
+.ct-month-table .ct-month-child{position:sticky;left:0;z-index:2;background:#fff;width:210px;min-width:210px;max-width:210px;text-align:left;padding:9px;box-shadow:3px 0 5px #29465c0d;}
+.ct-month-table thead .ct-month-child{z-index:4;background:#e5eff8;}
+.ct-month-person{display:flex;align-items:center;gap:8px;line-height:1.35;overflow-wrap:anywhere;}
+.ct-month-person img{width:32px;height:32px;object-fit:cover;border-radius:50%;}
+.ct-month-table .ct-month-cell{position:relative;display:flex;align-items:center;gap:2px;min-height:40px;}
+.ct-month-table .ct-month-cell .att-day{width:100%;min-width:0;min-height:36px;height:auto;padding:5px 3px;font-size:12px;white-space:normal;line-height:1.2;}
+.ct-month-table .ct-month-info{display:grid;place-items:center;padding:2px;border:0;background:transparent;color:#3976a7;cursor:pointer;flex-shrink:0;}
+.ct-month-table .ct-month-today{background:#edf5fc;}
+.ct-month-table .ct-month-total{font-weight:700;background:#f2f7fa;white-space:nowrap;}
+.ct-month-table .ct-month-modal-host{display:none;}
+.ct-month-table .sub-preview{max-width:100%;font-size:11px;overflow-wrap:anywhere;}
+@media(max-width:760px){.ct-month-table .ct-month-child{width:142px;min-width:142px;max-width:142px;padding:6px;font-size:12px}.ct-month-table th,.ct-month-table td{min-width:60px;padding:3px}.ct-month-person{gap:4px}.ct-month-scroll{max-height:65vh}}

@@ -4,7 +4,7 @@ import {activeUser} from './security/access';
 initializeApp();
 export const getSession=onCall({region:'asia-southeast1'},async request=>{if(!request.auth)throw new HttpsError('unauthenticated','Login required');const u=await activeUser(request.auth.uid);return {uid:request.auth.uid,displayName:u.displayName,globalPermissions:u.globalPermissions || []};});
 
-export {saveChild,setChildMembership,registerChildAccount} from "./children";
+export {saveChild,setChildMembership,registerChildAccount,getChildServiceHistory} from "./children";
 export {seedTargetFields,saveBankEntry} from './targets';
 export {mutateCart} from './cart';
 

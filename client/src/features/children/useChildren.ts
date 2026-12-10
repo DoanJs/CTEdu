@@ -2,7 +2,8 @@ import {useEffect,useState} from 'react';
 import {collection,doc,onSnapshot} from 'firebase/firestore';
 import {db} from '../../app/firebase';
 import {useAuth} from '../auth/AuthProvider';
-export type Child={id:string;name:string;birthDate:string;status:'active'|'paused'|'ended';centerId:string;avatarUrl?:string};
+export type Service={version:number;mode:string;billingMode:string;dailyMinutes:number;fee:number;boardingFee:number;effectiveFrom:string;reason?:string};
+export type Child={id:string;name:string;birthDate:string;status:'active'|'paused'|'ended';centerId:string;avatarUrl?:string;latestService?:Service};
 type Result={scope:string;rows:Child[];loading:boolean;error:string};
 type Entry={stop:()=>void;ready:boolean;failed:boolean;row?:Child};
 export function useChildren(){

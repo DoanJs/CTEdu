@@ -6,7 +6,7 @@ import {UserAvatar} from '../../shared/components/UserIdentity';
 import './parent-portal.css';
 import {NotificationCenter,type NotificationTarget} from '../notifications/NotificationCenter';
 import {MediaGallery} from '../media/MediaGallery';
-import {Attendance} from '../attendance/Attendance';
+import {Attendance} from '../attendance/Attendance_ban_card';
 import {useEffect,useState,useRef} from 'react';
 import {doc,onSnapshot} from 'firebase/firestore';
 import {httpsCallable} from 'firebase/functions';
