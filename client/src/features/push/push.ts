@@ -14,8 +14,8 @@ const isOurWorker=(r:ServiceWorkerRegistration)=>[r.active,r.waiting,r.installin
 async function registration(){
   const config=getApp().options;
   const {apiKey,appId,projectId,messagingSenderId}=config;
-  if(!apiKey||!appId||!projectId||!messagingSenderId||appId==='1:123:web:demo')throw Error('Thiếu Firebase Web Config thực tế trong .env.local');
-  const url=workerPath+'?'+new URLSearchParams({apiKey,appId,projectId,messagingSenderId,v:'14.4.2'});
+  if(projectId!=='ctedu-3d5fe'||!apiKey||!appId||!messagingSenderId||appId==='1:123:web:demo')throw Error('Thiếu Firebase Web Config thực tế trong .env.local');
+  const url=workerPath+'?'+new URLSearchParams({apiKey,appId,projectId,messagingSenderId,v:'09.9.2'});
   const existing=(await navigator.serviceWorker.getRegistrations()).find(r=>r.scope===rootScope);
   if(existing&&!isOurWorker(existing))throw Error('Đã có Service Worker khác tại scope /');
   const reg=await navigator.serviceWorker.register(url,{scope:'/',updateViaCache:'none'});
@@ -56,10 +56,11 @@ async function connect(uid:string){
 export async function enablePush(){
   if(!FEATURES.pushNotifications)throw Error('Thông báo thiết bị chưa được mở.');
   const uid=auth.currentUser?.uid;if(!uid)throw Error('Cần đăng nhập');
-  if(!('Notification' in window)||!('serviceWorker' in navigator))throw Error('Thiết bị chưa hỗ trợ thông báo');
+  if(!window.isSecureContext||!('Notification' in window)||!('serviceWorker' in navigator))throw Error('Thiết bị chưa hỗ trợ thông báo');
+  if(!import.meta.env.VITE_FIREBASE_VAPID_KEY)throw Error('Chưa cấu hình VITE_FIREBASE_VAPID_KEY');
   if(await bounded(Notification.requestPermission())!=='granted')throw Error('Chưa cấp quyền thông báo');
   localStorage.setItem(preference(uid),'yes');
-  return serial(()=>connect(uid));
+  return serial(async()=>{const id=await connect(uid);if(!id)throw Error('Không thể đăng ký thiết bị. Kiểm tra quyền thông báo và đăng nhập.');return id;});
 }
 export async function removeDevice(id:string){
   const uid=auth.currentUser?.uid;
@@ -68,7 +69,7 @@ export async function removeDevice(id:string){
 }
 export async function logoutWithPush(){
   const uid=auth.currentUser?.uid;
-  try{await serial(async()=>{const local=localDevice();if(FEATURES.pushNotifications&&local&&local.uid===uid){if(uid&&enabled(uid))localStorage.setItem(preference(uid),'yes');await manage({action:'remove',id:local.id});localStorage.removeItem(key);}await signOut(auth);});}catch{alert('Không thể hủy nhận thông báo. Kiểm tra kết nối rồi đăng xuất lại.');return;}syncBadge(0);
+  try{await serial(async()=>{const local=localDevice();if(local&&local.uid===uid){if(uid&&enabled(uid))localStorage.setItem(preference(uid),'yes');await manage({action:'remove',id:local.id});localStorage.removeItem(key);}await signOut(auth);});}catch{alert('Không thể hủy nhận thông báo. Kiểm tra kết nối rồi đăng xuất lại.');return;}syncBadge(0);
 }
 let lastAttempt=0,lastUid='',pending=false;
 function restore(force=false){if(!FEATURES.pushNotifications)return;const uid=auth.currentUser?.uid;if(!uid||!enabled(uid)||pending||(!force&&uid===lastUid&&Date.now()-lastAttempt<60000))return;lastUid=uid;lastAttempt=Date.now();pending=true;void serial(()=>connect(uid)).catch(e=>console.warn('[CTEdu Push] restore',e)).finally(()=>{pending=false;});}
@@ -82,7 +83,8 @@ export function syncBadge(count:number){const n=navigator as Navigator&{setAppBa
 let stopForeground:(()=>void)|undefined;
 if(FEATURES.pushNotifications) void isSupported().then(supported=>{if(!supported)return;stopForeground=onMessage(getMessaging(),async payload=>{
   const local=localDevice();const uid=auth.currentUser?.uid;
-  if(!uid||local?.uid!==uid||(payload.data?.uid&&payload.data.uid!==uid))return;
+  if(!uid||local?.uid!==uid||!enabled(uid)||payload.data?.uid!==uid)return;
+  if(document.visibilityState==='visible')return; // Firestore banner is authoritative in foreground.
   const reg=(await navigator.serviceWorker.getRegistrations()).find(r=>r.scope===rootScope&&isOurWorker(r));
   if(!reg?.active)return;
   console.info('[CTEdu Push] foreground received');
