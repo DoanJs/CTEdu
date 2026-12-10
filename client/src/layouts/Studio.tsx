@@ -42,6 +42,7 @@ import { useAuth } from "../features/auth/AuthProvider";
 import { useChildren, type Child } from "../features/children/useChildren";
 import { ChildEditor } from "../features/children/ChildrenPanel";
 import { useEffect, useState } from "react";
+import { StaffAttendancePage } from "../features/staffAttendance/StaffAttendancePage";
 import {
   Link,
   NavLink,
@@ -106,6 +107,7 @@ const homeNav = [
   ["/attendance", "▣", "Điểm danh trẻ"],
   ["/substitutes", "↔", "Dạy thay"],
   ["/teaching-hours", "▥", "Giờ dạy"],
+  ["/staff-attendance", "◷", "Chấm công nhân sự"],
   ["/admin", "⚙", "Quản trị"],
 ];
 const goals = [
@@ -125,8 +127,13 @@ const strategies = [
 function childAge(birthDate: string) {
   const birth = new Date(birthDate + "T00:00:00");
   const now = new Date();
-  if (!birthDate || Number.isNaN(birth.getTime()) || birth > now) return "Chưa cập nhật tuổi";
-  const months = (now.getFullYear() - birth.getFullYear()) * 12 + now.getMonth() - birth.getMonth() - (now.getDate() < birth.getDate() ? 1 : 0);
+  if (!birthDate || Number.isNaN(birth.getTime()) || birth > now)
+    return "Chưa cập nhật tuổi";
+  const months =
+    (now.getFullYear() - birth.getFullYear()) * 12 +
+    now.getMonth() -
+    birth.getMonth() -
+    (now.getDate() < birth.getDate() ? 1 : 0);
   return `${Math.floor(months / 12)} tuổi ${months % 12} tháng`;
 }
 function Search({
@@ -183,8 +190,18 @@ function Students({
         (filter === "all" || r.status === filter),
     )
     .sort((a, b) => a.name.localeCompare(b.name, "vi"));
-  const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 760px)").matches);
-  useEffect(() => { const mq = window.matchMedia("(max-width: 760px)"); const update = () => { setCompact(mq.matches); P(0); }; mq.addEventListener("change", update); return () => mq.removeEventListener("change", update); }, []);
+  const [compact, setCompact] = useState(
+    () => window.matchMedia("(max-width: 760px)").matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 760px)");
+    const update = () => {
+      setCompact(mq.matches);
+      P(0);
+    };
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
   const size = compact ? 4 : 18,
     total = Math.ceil(filtered.length / size),
     current = Math.min(page, Math.max(0, total - 1));
@@ -201,15 +218,52 @@ function Students({
       </div>
       <div className="ct-directory-toolbar">
         <div className="sd-filters">
-          {statuses.filter(x => x.key !== "ended" || rows.some(r => r.status === "ended")).map(({ key, label, Icon }) => (
-            <button key={key} className={"sd-filter " + key + (filter === key ? " is-selected" : "")} aria-pressed={filter === key} onClick={() => { F(key); P(0); }}>
-              <Icon /><span>{label} ({key === "all" ? rows.length : rows.filter(r => r.status === key).length})</span>
-            </button>
-          ))}
+          {statuses
+            .filter(
+              (x) =>
+                x.key !== "ended" || rows.some((r) => r.status === "ended"),
+            )
+            .map(({ key, label, Icon }) => (
+              <button
+                key={key}
+                className={
+                  "sd-filter " + key + (filter === key ? " is-selected" : "")
+                }
+                aria-pressed={filter === key}
+                onClick={() => {
+                  F(key);
+                  P(0);
+                }}
+              >
+                <Icon />
+                <span>
+                  {label} (
+                  {key === "all"
+                    ? rows.length
+                    : rows.filter((r) => r.status === key).length}
+                  )
+                </span>
+              </button>
+            ))}
         </div>
         <div className="sd-search-row">
-          <label className="sd-search"><SearchIcon /><input aria-label="Tìm theo tên trẻ" placeholder="Tìm theo tên trẻ..." value={q} onChange={e => { Q(e.target.value); P(0); }} /></label>
-          {manage && <button className="primary sd-add" onClick={() => E(null)}><Plus /> Thêm trẻ</button>}
+          <label className="sd-search">
+            <SearchIcon />
+            <input
+              aria-label="Tìm theo tên trẻ"
+              placeholder="Tìm theo tên trẻ..."
+              value={q}
+              onChange={(e) => {
+                Q(e.target.value);
+                P(0);
+              }}
+            />
+          </label>
+          {manage && (
+            <button className="primary sd-add" onClick={() => E(null)}>
+              <Plus /> Thêm trẻ
+            </button>
+          )}
         </div>
       </div>
       {loading && <p>Đang tải...</p>}
@@ -285,7 +339,16 @@ function Students({
             <ChevronLeft />
           </button>
           <span>
-            <span className="ct-page-dots">{Array.from({length: total}, (_, i) => <button key={i} aria-label={`Trang ${i+1}`} aria-current={i === current ? "page" : undefined} onClick={() => P(i)} />)}</span>
+            <span className="ct-page-dots">
+              {Array.from({ length: total }, (_, i) => (
+                <button
+                  key={i}
+                  aria-label={`Trang ${i + 1}`}
+                  aria-current={i === current ? "page" : undefined}
+                  onClick={() => P(i)}
+                />
+              ))}
+            </span>
           </span>
           <button
             aria-label="Trang sau"
@@ -563,10 +626,28 @@ function Documents({
     </>
   );
 }
-function ChildStatus({child}:{child:Child}) {
+function ChildStatus({ child }: { child: Child }) {
   const status = child.status;
-  const Icon = status === "active" ? CircleCheck : status === "paused" ? PauseCircle : status === "ended" ? CircleStop : IdCard;
-  return <span className={`ct-child-status ${status}`}><Icon size={13}/>{status === "active" ? "Đang can thiệp" : status === "paused" ? "Tạm dừng" : status === "ended" ? "Kết thúc" : "Chưa cập nhật"}</span>;
+  const Icon =
+    status === "active"
+      ? CircleCheck
+      : status === "paused"
+        ? PauseCircle
+        : status === "ended"
+          ? CircleStop
+          : IdCard;
+  return (
+    <span className={`ct-child-status ${status}`}>
+      <Icon size={13} />
+      {status === "active"
+        ? "Đang can thiệp"
+        : status === "paused"
+          ? "Tạm dừng"
+          : status === "ended"
+            ? "Kết thúc"
+            : "Chưa cập nhật"}
+    </span>
+  );
 }
 function ChildPage({
   rows,
@@ -599,23 +680,88 @@ function ChildPage({
   return (
     <>
       <div className="crumb ct-child-crumb">
-        <Link to="/"><ArrowLeft size={17}/> Danh sách trẻ</Link>
-        <ChevronRight size={14}/>
-        <Link to={`/children/${encodeURIComponent(id)}/profile`}>{child.name}</Link>
-        <ChevronRight size={14}/>
-        <strong>{section === "profile" ? "Hồ sơ trẻ" : childNav.find(([key]) => key === section)?.[2] || "Không tìm thấy trang"}</strong>
+        <Link to="/">
+          <ArrowLeft size={17} /> Danh sách trẻ
+        </Link>
+        <ChevronRight size={14} />
+        <Link to={`/children/${encodeURIComponent(id)}/profile`}>
+          {child.name}
+        </Link>
+        <ChevronRight size={14} />
+        <strong>
+          {section === "profile"
+            ? "Hồ sơ trẻ"
+            : childNav.find(([key]) => key === section)?.[2] ||
+              "Không tìm thấy trang"}
+        </strong>
       </div>
-      <Link className="mobile-child ct-child-context" to={`/children/${encodeURIComponent(id)}/profile`}>
-        <UserAvatar name={child.name} id={child.id} avatarUrl={child.avatarUrl}/>
-        <div><b>{child.name}</b><small><CalendarDays size={14}/> {childAge(child.birthDate)}</small><ChildStatus child={child}/></div>
-        <ChevronRight className="ct-context-arrow" size={20}/>
+      <Link
+        className="mobile-child ct-child-context"
+        to={`/children/${encodeURIComponent(id)}/profile`}
+      >
+        <UserAvatar
+          name={child.name}
+          id={child.id}
+          avatarUrl={child.avatarUrl}
+        />
+        <div>
+          <b>{child.name}</b>
+          <small>
+            <CalendarDays size={14} /> {childAge(child.birthDate)}
+          </small>
+          <ChildStatus child={child} />
+        </div>
+        <ChevronRight className="ct-context-arrow" size={20} />
       </Link>
-      {editing && profile?.globalPermissions.includes("children.update") && <ChildEditor key={id} child={child} close={() => setEditing(false)}/>}
-      {section === "profile" ? <section className="ct-profile-panel">
-        <div className="ct-profile-title"><h2><IdCard/> Hồ sơ trẻ</h2>{profile?.globalPermissions.includes("children.update") && <button className="primary" onClick={() => setEditing(true)}><SquarePen size={17}/> Chỉnh sửa</button>}</div>
-        <div className="ct-profile-details"><UserAvatar name={child.name} id={child.id} avatarUrl={child.avatarUrl}/><div><h3>{child.name}</h3><ChildStatus child={child}/><dl><dt>Ngày sinh</dt><dd>{child.birthDate ? child.birthDate.split("-").reverse().join("/") : "Chưa cập nhật"}</dd><dt>Tuổi</dt><dd>{childAge(child.birthDate)}</dd></dl></div></div>
-        <div className="ct-profile-links"><Link to="/"><ArrowLeft size={17}/> Đổi trẻ</Link>{bankAccess && <Link to={`/children/${encodeURIComponent(id)}/bank`}><AppIcon symbol="◎"/> Ngân hàng mục tiêu <ChevronRight size={16}/></Link>}</div>
-      </section> : section === "media" && FEATURES.media && bankAccess ? (
+      {editing && profile?.globalPermissions.includes("children.update") && (
+        <ChildEditor key={id} child={child} close={() => setEditing(false)} />
+      )}
+      {section === "profile" ? (
+        <section className="ct-profile-panel">
+          <div className="ct-profile-title">
+            <h2>
+              <IdCard /> Hồ sơ trẻ
+            </h2>
+            {profile?.globalPermissions.includes("children.update") && (
+              <button className="primary" onClick={() => setEditing(true)}>
+                <SquarePen size={17} /> Chỉnh sửa
+              </button>
+            )}
+          </div>
+          <div className="ct-profile-details">
+            <UserAvatar
+              name={child.name}
+              id={child.id}
+              avatarUrl={child.avatarUrl}
+            />
+            <div>
+              <h3>{child.name}</h3>
+              <ChildStatus child={child} />
+              <dl>
+                <dt>Ngày sinh</dt>
+                <dd>
+                  {child.birthDate
+                    ? child.birthDate.split("-").reverse().join("/")
+                    : "Chưa cập nhật"}
+                </dd>
+                <dt>Tuổi</dt>
+                <dd>{childAge(child.birthDate)}</dd>
+              </dl>
+            </div>
+          </div>
+          <div className="ct-profile-links">
+            <Link to="/">
+              <ArrowLeft size={17} /> Đổi trẻ
+            </Link>
+            {bankAccess && (
+              <Link to={`/children/${encodeURIComponent(id)}/bank`}>
+                <AppIcon symbol="◎" /> Ngân hàng mục tiêu{" "}
+                <ChevronRight size={16} />
+              </Link>
+            )}
+          </div>
+        </section>
+      ) : section === "media" && FEATURES.media && bankAccess ? (
         <MediaGallery key={id} childId={id} />
       ) : section === "bank" && bankAccess ? (
         <TargetBank key={id} childId={id} />
@@ -629,7 +775,12 @@ function ChildPage({
           childAvatar={child.avatarUrl}
         />
       ) : section === "pending" && bankAccess ? (
-        <PendingWorkspace key={id} childId={id} name={child.name} childAvatar={child.avatarUrl}/>
+        <PendingWorkspace
+          key={id}
+          childId={id}
+          name={child.name}
+          childAvatar={child.avatarUrl}
+        />
       ) : section === "plans" && bankAccess ? (
         <Plans
           key={id + section}
@@ -679,26 +830,50 @@ export function Studio({
   const { rows, loading, error } = useChildren();
   const navigate = useNavigate();
   const loc = useLocation();
-  const subs = useSubstitutes(["/attendance", "/substitutes", "/teaching-hours"].includes(loc.pathname));
+  const subs = useSubstitutes(
+    ["/attendance", "/substitutes", "/teaching-hours"].includes(loc.pathname),
+  );
   const match = loc.pathname.match(/^\/children\/([^/]+)\//);
   const id = match?.[1];
   const child = rows.find((c) => c.id === id);
-  const [cartBadge, setCartBadge] = useState<{id:string;count:number}>({id:"",count:0});
+  const [cartBadge, setCartBadge] = useState<{ id: string; count: number }>({
+    id: "",
+    count: 0,
+  });
   const workspaceAccess = !!(preview || teacher);
   useEffect(() => {
-    setCartBadge({id:id ?? "",count:0});
+    setCartBadge({ id: id ?? "", count: 0 });
     if (!id || !child || !workspaceAccess) return;
     let alive = true;
-    const stop = onSnapshot(collection(db,"carts",id,"items"), snap => {
-      if (alive) setCartBadge({id,count:snap.size});
-    }, () => { if (alive) setCartBadge({id,count:0}); });
-    return () => { alive = false; stop(); };
+    const stop = onSnapshot(
+      collection(db, "carts", id, "items"),
+      (snap) => {
+        if (alive) setCartBadge({ id, count: snap.size });
+      },
+      () => {
+        if (alive) setCartBadge({ id, count: 0 });
+      },
+    );
+    return () => {
+      alive = false;
+      stop();
+    };
   }, [id, !!child, workspaceAccess]);
   const [drawer, setDrawer] = useState(false);
   const [menu, M] = useState(false),
     [msg, S] = useState("");
-  useEffect(() => { setDrawer(false); M(false); }, [loc.pathname]);
-  useEffect(() => { if (!drawer) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer(false); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [drawer]);
+  useEffect(() => {
+    setDrawer(false);
+    M(false);
+  }, [loc.pathname]);
+  useEffect(() => {
+    if (!drawer) return;
+    const close = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawer(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [drawer]);
   const [pendingCounts, PC] = useState({
     id: "",
     plans: 0,
@@ -766,18 +941,45 @@ export function Studio({
       </b>
     ) : null;
   };
+  // const nav =
+  //   child && workspaceAccess
+  //     ? childNav.map(([p, i, t]) => [`/children/${id}/${p}`, i, t])
+  //     : preview
+  //       ? homeNav
+  //       : teacher
+  //         ? homeNav.slice(0, 4)
+  //         : homeNav.slice(0, 1);
+
+  const visibleHomeNav = homeNav.filter(
+    ([p]) => FEATURES.staffAttendance || p !== "/staff-attendance",
+  );
+
   const nav =
     child && workspaceAccess
-        ? childNav.map(([p, i, t]) => [`/children/${id}/${p}`, i, t])
-        : preview
-          ? homeNav
-          : teacher
-            ? homeNav.slice(0, 4)
-            : homeNav.slice(0, 1);
+      ? childNav.map(([p, i, t]) => [`/children/${id}/${p}`, i, t])
+      : preview
+        ? visibleHomeNav
+        : teacher
+          ? visibleHomeNav.filter(([p]) => p !== "/admin")
+          : visibleHomeNav.slice(0, 1);
+
   return (
-    <div className={"shell ct-shell" + (drawer ? " ct-drawer-open" : "") + (child ? " ct-child-shell" : "")}>
+    <div
+      className={
+        "shell ct-shell" +
+        (drawer ? " ct-drawer-open" : "") +
+        (child ? " ct-child-shell" : "")
+      }
+    >
       <header>
-        <button className="ct-menu-toggle" aria-label={drawer ? "Đóng menu" : "Mở menu"} aria-expanded={drawer} onClick={() => setDrawer(v => !v)}>{drawer ? <X /> : <Menu />}</button>
+        <button
+          className="ct-menu-toggle"
+          aria-label={drawer ? "Đóng menu" : "Mở menu"}
+          aria-expanded={drawer}
+          onClick={() => setDrawer((v) => !v)}
+        >
+          {drawer ? <X /> : <Menu />}
+        </button>
         <Link className="brand" to="/">
           <span className="brand-mark">
             <img
@@ -825,10 +1027,19 @@ export function Studio({
       </header>
       {
         <>
-          {drawer && <button className="ct-drawer-backdrop" aria-label="Đóng menu" onClick={() => setDrawer(false)} />}
+          {drawer && (
+            <button
+              className="ct-drawer-backdrop"
+              aria-label="Đóng menu"
+              onClick={() => setDrawer(false)}
+            />
+          )}
           <aside>
             {child && (
-              <Link className="child-profile ct-child-context" to={`/children/${encodeURIComponent(child.id)}/profile`}>
+              <Link
+                className="child-profile ct-child-context"
+                to={`/children/${encodeURIComponent(child.id)}/profile`}
+              >
                 <UserAvatar
                   name={child.name}
                   id={child.id}
@@ -836,10 +1047,12 @@ export function Studio({
                 />
                 <div>
                   <b>{child.name}</b>
-                  <small><CalendarDays size={14}/> {childAge(child.birthDate)}</small>
-                  <ChildStatus child={child}/>
+                  <small>
+                    <CalendarDays size={14} /> {childAge(child.birthDate)}
+                  </small>
+                  <ChildStatus child={child} />
                 </div>
-                <ChevronRight className="ct-context-arrow" size={16}/>
+                <ChevronRight className="ct-context-arrow" size={16} />
               </Link>
             )}
             <nav>
@@ -848,9 +1061,20 @@ export function Studio({
                   <span>
                     <AppIcon symbol={i} />
                   </span>
-                  <span className="ct-nav-label" title={t}>{t}</span>
+                  <span className="ct-nav-label" title={t}>
+                    {t}
+                  </span>
                   {pendingBadge(p)}
-                  {p.endsWith("/cart") && cartBadge.id === id && cartBadge.count > 0 && <b className="pending-count" aria-label={`${cartBadge.count} mục tiêu`}>{cartBadge.count}</b>}
+                  {p.endsWith("/cart") &&
+                    cartBadge.id === id &&
+                    cartBadge.count > 0 && (
+                      <b
+                        className="pending-count"
+                        aria-label={`${cartBadge.count} mục tiêu`}
+                      >
+                        {cartBadge.count}
+                      </b>
+                    )}
                 </NavLink>
               ))}
             </nav>
@@ -895,11 +1119,7 @@ export function Studio({
               <Route
                 path="/children/:id/:section"
                 element={
-                  <ChildPage
-                    rows={rows}
-                    loading={loading}
-                    preview={preview}
-                  />
+                  <ChildPage rows={rows} loading={loading} preview={preview} />
                 }
               />
               <Route
@@ -930,19 +1150,58 @@ export function Studio({
                 path="*"
                 element={<Link to="/">Quay lại danh sách trẻ</Link>}
               />
+
+              <Route
+                path="/staff-attendance"
+                element={
+                  FEATURES.staffAttendance &&
+                  profile?.roleIds?.some(
+                    (r) => r === "teacher" || r === "admin",
+                  ) ? (
+                    <StaffAttendancePage key={user?.uid} />
+                  ) : (
+                    <p>Chưa mở chức năng.</p>
+                  )
+                }
+              />
             </Routes>
           </main>
           <nav className="bottom-nav">
-            {nav.filter(([p]) => child || !["/substitutes", "/teaching-hours"].includes(p)).map(([p, i, t]) => (
-              <NavLink end key={p} to={p}>
-                <span>
-                  <AppIcon symbol={i} />
-                </span>
-                {child ? (({bank:"Ngân hàng mục tiêu",plans:"Kế hoạch",reports:"Báo cáo",pending:"Chờ duyệt",cart:"Giỏ mục tiêu",media:"Tư liệu"} as Record<string,string>)[p.split("/").pop() || ""] || t) : t}
-                {pendingBadge(p)}
-                {p.endsWith("/cart") && cartBadge.id === id && cartBadge.count > 0 && <b className="pending-count" aria-label={`${cartBadge.count} mục tiêu`}>{cartBadge.count}</b>}
-              </NavLink>
-            ))}
+            {nav
+              .filter(
+                ([p]) =>
+                  child || !["/substitutes", "/teaching-hours"].includes(p),
+              )
+              .map(([p, i, t]) => (
+                <NavLink end key={p} to={p}>
+                  <span>
+                    <AppIcon symbol={i} />
+                  </span>
+                  {child
+                    ? (
+                        {
+                          bank: "Ngân hàng mục tiêu",
+                          plans: "Kế hoạch",
+                          reports: "Báo cáo",
+                          pending: "Chờ duyệt",
+                          cart: "Giỏ mục tiêu",
+                          media: "Tư liệu",
+                        } as Record<string, string>
+                      )[p.split("/").pop() || ""] || t
+                    : t}
+                  {pendingBadge(p)}
+                  {p.endsWith("/cart") &&
+                    cartBadge.id === id &&
+                    cartBadge.count > 0 && (
+                      <b
+                        className="pending-count"
+                        aria-label={`${cartBadge.count} mục tiêu`}
+                      >
+                        {cartBadge.count}
+                      </b>
+                    )}
+                </NavLink>
+              ))}
           </nav>
         </>
       }
