@@ -32,3 +32,6 @@ export {managePushDevice,dispatchPushNotification} from './push';
 
 export {generateReportNote} from './reportAI';
 export {getParentDocumentPage} from "./parent";
+export {manageStaffAttendanceConfig} from './staffAttendanceConfig';
+
+export {manageStaffFaceReference} from './staffFaceReference';

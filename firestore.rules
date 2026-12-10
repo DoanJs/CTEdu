@@ -68,6 +68,17 @@ service cloud.firestore {
   match /substituteRequests/{id} {allow read: if active() && (global('attendance.read') || ('teacher' in user().roleIds && (resource.data.fromTeacherId == request.auth.uid || resource.data.toTeacherId == request.auth.uid))); allow write: if false;}
   match /auditLogs/{id} {allow read: if global('audit.read') && resource.data.action == 'attendance.write'; allow write: if false;}
   match /children/{childId}/media/{mediaId} {allow read: if scoped('plans.update',childId,get(/databases/$(database)/documents/children/$(childId)).data.centerId) || (attendanceMember(childId,'parent') && resource.data.status == 'ready' && resource.data.visibility == 'shared'); allow write: if false;}
+  // Phase 10.1: configuration only; attendance writes reserved for server.
+  function staffConfigAdmin(){return global('users.manage');}
+  match /staffAttendanceSites/{id} {allow read: if staffConfigAdmin(); allow write: if false;}
+  match /staffAttendancePolicies/{id} {allow read: if staffConfigAdmin(); allow write: if false;
+    match /versions/{versionId} {allow read: if staffConfigAdmin(); allow write: if false;}}
+  match /staffAttendanceAssignments/{uid} {allow read: if staffConfigAdmin() || (active() && request.auth.uid == uid); allow write: if false;}
+  match /staffAttendanceConfigAudit/{id} {allow read: if staffConfigAdmin(); allow write: if false;}
+  match /staffAttendances/{uid}/days/{date} {allow read: if staffConfigAdmin() || (active() && request.auth.uid == uid); allow write: if false;
+    match /events/{eventId} {allow read: if staffConfigAdmin() || (active() && request.auth.uid == uid); allow write: if false;}}
+  match /staffAttendanceCredentials/{id} {allow read,write: if false;}
+  match /staffAttendanceSessions/{id} {allow read,write: if false;}
   match /{document=**} {allow read,write: if false;}
  }
 }
