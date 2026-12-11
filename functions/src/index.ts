@@ -61,3 +61,4 @@ export {
   remindStaffAttendance,
   notifyStaffAttendanceCorrection
 } from "./staffAttendance/reminders";
+export {generateFeeReceipts,previewFeeCalculation,updateFeeReceipt,getFeeVersionHistory,getFeeVersionReceipts,restoreFeeVersion,setFeePayment,getFeeReceiptAudit} from "./finance/receipts";
