@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@simplewebauthn/browser": "^13.3.0",
+    "exceljs": "^4.4.0",
     "firebase": "^11.0.0",
     "lucide-react": "^0.468.0",
     "pdfjs-dist": "^4.10.38",

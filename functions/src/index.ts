@@ -48,3 +48,11 @@ export {
   getStaffAttendanceSummary,
   getStaffAttendanceEvidence,
 } from "./staffAttendance/summary";
+
+export {
+  correctStaffAttendance
+} from "./staffAttendance/summary";
+
+export {
+  getStaffAttendanceAudit
+} from "./staffAttendance/summary";
