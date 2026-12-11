@@ -1,3 +1,4 @@
+import { FeeManagement } from "../features/finance/FeeManagement";
 import { FEATURES } from "../config/features";
 import {
   UsersRound,
@@ -108,6 +109,7 @@ const homeNav = [
   ["/substitutes", "↔", "Dạy thay"],
   ["/teaching-hours", "▥", "Giờ dạy"],
   ["/staff-attendance", "◷", "Chấm công nhân sự"],
+  ["/fees", "wallet", "Học phí"],
   ["/admin", "⚙", "Quản trị"],
 ];
 const goals = [
@@ -827,6 +829,7 @@ export function Studio({
 }) {
   const { profile, user } = useAuth();
   const teacher = profile?.roleIds?.includes("teacher");
+  const feeAccess = !!(preview && profile?.roleIds?.includes("admin"));
   const { rows, loading, error } = useChildren();
   const navigate = useNavigate();
   const loc = useLocation();
@@ -951,7 +954,7 @@ export function Studio({
   //         : homeNav.slice(0, 1);
 
   const visibleHomeNav = homeNav.filter(
-    ([p]) => FEATURES.staffAttendance || p !== "/staff-attendance",
+    ([p]) => (FEATURES.staffAttendance || p !== "/staff-attendance") && (p !== "/fees" || feeAccess),
   );
 
   const nav =
@@ -1140,6 +1143,7 @@ export function Studio({
                   <TeachingSummary children={rows} requests={subs.rows} />
                 }
               />
+              <Route path="/fees" element={feeAccess ? <FeeManagement children={rows}/> : <p>Không có quyền.</p>} />
               <Route
                 path="/admin"
                 element={

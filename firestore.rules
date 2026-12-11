@@ -79,6 +79,7 @@ service cloud.firestore {
     match /events/{eventId} {allow read: if staffConfigAdmin() || (active() && request.auth.uid == uid); allow write: if false;}}
   match /staffAttendanceCredentials/{id} {allow read,write: if false;}
   match /staffAttendanceSessions/{id} {allow read,write: if false;}
+  match /feeReceipts/{id} {allow read: if global('users.manage') && 'admin' in user().roleIds; allow write: if false;}
   match /{document=**} {allow read,write: if false;}
  }
 }
