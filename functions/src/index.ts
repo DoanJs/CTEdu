@@ -43,3 +43,8 @@ export {
   verifyStaffPasskey,
   finishStaffAttendance,
 } from "./staffAttendance/engine";
+
+export {
+  getStaffAttendanceSummary,
+  getStaffAttendanceEvidence,
+} from "./staffAttendance/summary";
