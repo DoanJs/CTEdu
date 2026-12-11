@@ -6,7 +6,7 @@ import {onDocumentCreated} from 'firebase-functions/v2/firestore';
 import {activeUser} from './security/access';
 const region='asia-southeast1', db=()=>getFirestore();
 const categories=['professional','substitute','media','administration'];
-const category=(type:string)=>type.startsWith('sub.')?'substitute':type==='media'?'media':['assigned','revoked'].includes(type)?'administration':'professional';
+const category=(type:string)=>type.startsWith('staff.')?'administration':type.startsWith('sub.')?'substitute':type==='media'?'media':['assigned','revoked'].includes(type)?'administration':'professional';
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 export const managePushDevice=onCall({region},async r=>{
  if(!r.auth)throw new HttpsError('unauthenticated','Cần đăng nhập');const uid=r.auth.uid;const {action,token,id,label,prefs,previousId}=r.data??{};

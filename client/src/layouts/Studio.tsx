@@ -1003,14 +1003,18 @@ export function Studio({
         </div> */}
         <div className="account">
           <NotificationCenter
-            onOpen={(n) =>
-              navigate(
-                n.kind === "substitutes"
-                  ? `/substitutes?notice=${encodeURIComponent(n.entityId)}`
-                  : `/children/${encodeURIComponent(n.childId)}/${n.kind === "children" ? "bank" : n.kind}?notice=${encodeURIComponent(n.entityId)}`,
-              )
-            }
-          />
+  onOpen={(n) =>
+    navigate(
+      n.kind === "staffAttendance"
+        ? "/staff-attendance"
+        : n.kind === "staffAttendanceAdmin"
+          ? "/admin"
+          : n.kind === "substitutes"
+            ? `/substitutes?notice=${encodeURIComponent(n.entityId)}`
+            : `/children/${encodeURIComponent(n.childId)}/${n.kind === "children" ? "bank" : n.kind}?notice=${encodeURIComponent(n.entityId)}`,
+    )
+  }
+/>
           <button aria-label="Tài khoản" onClick={() => M(!menu)}>
             <UserRound /> <span>{name}</span>
           </button>

@@ -232,6 +232,14 @@ export const resolveNotification = onCall({ region }, async (r) => {
       "Nội dung không còn khả dụng hoặc bạn không còn quyền xem.",
     );
   };
+  if (kind === "staffAttendance") {
+    if (entityId !== uid || !u.roleIds?.some((role: string) => ["teacher", "admin"].includes(role))) return unavailable();
+    return { kind, childId, entityId };
+  }
+  if (kind === "staffAttendanceAdmin") {
+    if (!u.globalPermissions?.includes("users.manage")) return unavailable();
+    return { kind, childId, entityId };
+  }
   if (kind === "substitutes") {
     const s = (await db().doc(`substituteRequests/${entityId}`).get()).data();
     if (

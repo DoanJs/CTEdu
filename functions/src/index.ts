@@ -56,3 +56,8 @@ export {
 export {
   getStaffAttendanceAudit
 } from "./staffAttendance/summary";
+
+export {
+  remindStaffAttendance,
+  notifyStaffAttendanceCorrection
+} from "./staffAttendance/reminders";
