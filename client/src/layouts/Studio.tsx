@@ -1,3 +1,4 @@
+import { AssessmentHome } from "../features/assessment/AssessmentHome";
 import { FeeManagement } from "../features/finance/FeeManagement";
 import { FEATURES } from "../config/features";
 import {
@@ -110,6 +111,7 @@ const homeNav = [
   ["/teaching-hours", "▥", "Giờ dạy"],
   ["/staff-attendance", "◷", "Chấm công nhân sự"],
   ["/fees", "wallet", "Học phí"],
+  ["/assessment", "assessment", "Đánh giá đầu vào"],
   ["/admin", "⚙", "Quản trị"],
 ];
 const goals = [
@@ -954,7 +956,7 @@ export function Studio({
   //         : homeNav.slice(0, 1);
 
   const visibleHomeNav = homeNav.filter(
-    ([p]) => (FEATURES.staffAttendance || p !== "/staff-attendance") && (p !== "/fees" || feeAccess),
+    ([p]) => (FEATURES.staffAttendance || p !== "/staff-attendance") && (p !== "/fees" || feeAccess) && (p !== "/assessment" || feeAccess),
   );
 
   const nav =
@@ -1143,6 +1145,7 @@ export function Studio({
                   <TeachingSummary children={rows} requests={subs.rows} />
                 }
               />
+              <Route path="/assessment" element={feeAccess ? <AssessmentHome/> : <p>Không có quyền.</p>} />
               <Route path="/fees" element={feeAccess ? <FeeManagement children={rows}/> : <p>Không có quyền.</p>} />
               <Route
                 path="/admin"

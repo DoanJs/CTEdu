@@ -1,0 +1,7 @@
+import {useState} from 'react';
+import {httpsCallable} from 'firebase/functions';
+import {functions} from '../../app/firebase';
+import {FileText,FileDown} from 'lucide-react';
+import '../exports/export-actions.css';
+import './export.css';
+export function AssessmentExport({id,version}:{id:string;version:number}){const [busy,B]=useState(''),[error,E]=useState('');async function download(format:'docx'|'pdf'){B(format);E('');try{const {data}=await httpsCallable<unknown,{base64:string;filename:string;mime:string}>(functions,'exportAssessmentDocument',{timeout:120000})({id,version,format});const bytes=Uint8Array.from(atob(data.base64),x=>x.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:data.mime}));const a=document.createElement('a');a.href=url;a.download=data.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){E(e instanceof Error?e.message:'Không thể xuất phiếu');}finally{B('');}}return <div className="ct-assessment-export export-actions"><button className="hh-export-word" type="button" disabled={!!busy} onClick={()=>void download('docx')}><FileText size={16}/>{busy==='docx'?'Đang tạo…':'Word'}</button><button className="hh-export-pdf" type="button" disabled={!!busy} onClick={()=>void download('pdf')}><FileDown size={16}/>{busy==='pdf'?'Đang tạo…':'PDF'}</button>{error&&<small role="alert">{error}</small>}</div>}

@@ -80,6 +80,10 @@ service cloud.firestore {
   match /staffAttendanceCredentials/{id} {allow read,write: if false;}
   match /staffAttendanceSessions/{id} {allow read,write: if false;}
   match /feeReceipts/{id} {allow read: if global('users.manage') && 'admin' in user().roleIds; allow write: if false;}
+  // Assessment uses callable functions only.
+  match /assessmentDomains/{id} {allow read,write: if false;}
+  match /assessmentSuggestions/{id} {allow read,write: if false;}
+  match /assessments/{id} {allow read,write: if false; match /{nested=**} {allow read,write: if false;}}
   match /{document=**} {allow read,write: if false;}
  }
 }
