@@ -1,0 +1,28 @@
+import {getFirestore,FieldValue} from 'firebase-admin/firestore';
+import {onCall,HttpsError} from 'firebase-functions/v2/https';
+const region='asia-southeast1';
+async function admin(uid?:string){if(!uid)throw new HttpsError('unauthenticated','Cần đăng nhập');const u=await getFirestore().doc(`users/${uid}`).get();if(u.get('status')!=='active'||!u.get('roleIds')?.includes('admin')||!u.get('globalPermissions')?.includes('users.manage'))throw new HttpsError('permission-denied','Chỉ quản trị viên');return uid;}
+function fail():never{throw new HttpsError('invalid-argument','Thông tin phiếu không hợp lệ');}
+function str(v:unknown,max:number,required=false){if(typeof v!=='string'||v.trim().length>max||(required&&!v.trim()))return fail();return v.trim();}
+function key(v:unknown){if(typeof v!=='string'||!/^[\w-]{1,128}$/.test(v))return fail();return v;}
+export const listCustomFeeReceipts=onCall({region},async r=>{await admin(r.auth?.uid);const db=getFirestore();const cursor=r.data?.cursor;let q=db.collection('customFeeReceipts').orderBy('createdAt','desc').limit(51);if(cursor){const d=await db.collection('customFeeReceipts').doc(key(cursor)).get();if(!d.exists)return fail();q=q.startAfter(d);}const s=await q.get();return {rows:s.docs.slice(0,50).map(d=>({...d.data(),id:d.id,createdAt:d.get('createdAt')?.toDate().toISOString(),updatedAt:d.get('updatedAt')?.toDate().toISOString()})),next:s.size>50?s.docs[49].id:null};});
+export const saveCustomFeeReceipt=onCall({region},async r=>{const uid=await admin(r.auth?.uid),v=r.data??{},db=getFirestore();const title=str(v.title,120,true),note=str(v.note??'',500),paymentDeadline=str(v.paymentDeadline??'',150);const month=v.month===null?null:str(v.month,7,true);if(month!==null&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))return fail();if(!['linked','manual'].includes(v.childSource))return fail();const childId=v.childSource==='linked'?key(v.childId):null;const childName=childId?str((await db.doc(`children/${childId}`).get()).get('name'),150,true):str(v.childName,150,true);if(!Array.isArray(v.items)||!v.items.length||v.items.length>30)return fail();const items=v.items.map((x:any)=>{if(!x||!['add','subtract'].includes(x.type)||typeof x.quantity!=='number'||!Number.isFinite(x.quantity)||x.quantity<=0||x.quantity>10000||!Number.isSafeInteger(x.unitPrice)||x.unitPrice<0||x.unitPrice>1000000000)return fail();const amount=Math.round(x.quantity*x.unitPrice)*(x.type==='subtract'?-1:1);return {name:str(x.name,120,true),unit:str(x.unit,30,true),quantity:x.quantity,unitPrice:x.unitPrice,type:x.type,amount};});const totalAmount=items.reduce((s:number,x:{amount:number})=>s+x.amount,0);if(totalAmount<0||!Number.isSafeInteger(totalAmount))return fail();const ref=v.id?db.collection('customFeeReceipts').doc(key(v.id)):db.collection('customFeeReceipts').doc();return db.runTransaction(async tx=>{const old=await tx.get(ref);if(v.id&&(!old.exists||old.get('revision')!==v.revision||old.get('paymentStatus')!=='unpaid'))throw new HttpsError('failed-precondition','Phiếu đã thay đổi hoặc không thể sửa');const revision=Number(old.get('revision')??0)+1;const data={receiptType:'custom',childSource:v.childSource,childId,childName,title,month,items,totalAmount,note,paymentDeadline,revision,paymentStatus:'unpaid',updatedAt:FieldValue.serverTimestamp(),updatedBy:uid};tx.set(ref,{...data,createdAt:old.get('createdAt')??FieldValue.serverTimestamp(),createdBy:old.get('createdBy')??uid});tx.create(ref.collection('audit').doc(),{action:old.exists?'edit':'create',actorId:uid,at:FieldValue.serverTimestamp(),before:old.data()??null,after:data});return {id:ref.id,revision};});});
+
+export const setCustomFeePayment=onCall({region},async r=>{
+ const uid=await admin(r.auth?.uid),v=r.data??{},db=getFirestore();
+ const ref=db.collection('customFeeReceipts').doc(key(v.id));
+ if(!['paid','unpaid'].includes(v.status)||!Number.isSafeInteger(v.revision))return fail();
+ const reason=str(v.reason??'',500,v.status==='unpaid');
+ return db.runTransaction(async tx=>{
+  const old=await tx.get(ref);if(!old.exists||old.get('revision')!==v.revision||old.get('paymentStatus')===(v.status))throw new HttpsError('failed-precondition','Phiếu đã thay đổi. Vui lòng tải lại.');
+  const revision=v.revision+1;
+  tx.update(ref,{paymentStatus:v.status,revision,paidAt:v.status==='paid'?FieldValue.serverTimestamp():null,paidBy:v.status==='paid'?uid:null,updatedAt:FieldValue.serverTimestamp(),updatedBy:uid});
+  tx.create(ref.collection('audit').doc(),{action:v.status==='paid'?'pay':'unpay',actorId:uid,at:FieldValue.serverTimestamp(),reason,before:{paymentStatus:old.get('paymentStatus'),totalAmount:old.get('totalAmount')},after:{paymentStatus:v.status,totalAmount:old.get('totalAmount'),revision}});
+  return {revision};
+ });
+});
+export const getCustomFeeAudit=onCall({region},async r=>{
+ await admin(r.auth?.uid);const db=getFirestore(),ref=db.collection('customFeeReceipts').doc(key(r.data?.id));
+ const q=await ref.collection('audit').orderBy('at','desc').limit(101).get();
+ return {truncated:q.size>100,rows:await Promise.all(q.docs.slice(0,100).map(async d=>{const a=d.data(),u=await db.doc(`users/${a.actorId}`).get();return {id:d.id,action:a.action,actorName:u.get('fullName')??u.get('displayName')??a.actorId,avatar:u.get('avatarUrl')??u.get('photoURL')??null,at:a.at?.toDate().toISOString()??null,reason:a.reason??'',before:a.before?{totalAmount:a.before.totalAmount??null,paymentStatus:a.before.paymentStatus??null,title:a.before.title??null,childName:a.before.childName??null,items:a.before.items??null}:null,after:a.after?{totalAmount:a.after.totalAmount??null,paymentStatus:a.after.paymentStatus??null,title:a.after.title??null,childName:a.after.childName??null,items:a.after.items??null}:null};}))};
+});

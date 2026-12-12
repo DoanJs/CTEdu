@@ -5,6 +5,12 @@ const region='asia-southeast1';
 async function admin(uid?:string){if(!uid)throw new HttpsError('unauthenticated','Cần đăng nhập');const u=await getFirestore().doc(`users/${uid}`).get();if(u.get('status')!=='active'||!u.get('roleIds')?.includes('admin')||!u.get('globalPermissions')?.includes('users.manage'))throw new HttpsError('permission-denied','Chỉ quản trị viên');return uid;}
 function validateMonth(m:unknown){try{if(typeof m!=='string')throw Error();monthDates(m);const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit'}).format(new Date());if(previousMonth(m)>=now)throw Error();return m;}catch{throw new HttpsError('invalid-argument','Tháng không hợp lệ hoặc tháng đối soát chưa kết thúc');}}
 function id(v:unknown){if(typeof v!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(v))throw new HttpsError('invalid-argument','Mã trẻ không hợp lệ');return v;}
+type AdditionalItem={id:string;name:string;type:'add'|'subtract';amount:number};
+function additional(raw:unknown):AdditionalItem[]{
+ if(!Array.isArray(raw)||raw.length>30)throw new HttpsError('invalid-argument','Tối đa 30 khoản phát sinh');
+ const seen=new Set<string>();return raw.map(x=>{if(!x||typeof x.id!=='string'||!x.id||x.id.length>128||seen.has(x.id)||typeof x.name!=='string'||!x.name.trim()||x.name.trim().length>120||!['add','subtract'].includes(x.type)||!Number.isSafeInteger(x.amount)||x.amount<=0||x.amount>1000000000)throw new HttpsError('invalid-argument','Khoản phát sinh không hợp lệ');seen.add(x.id);return {id:x.id,name:x.name.trim(),type:x.type,amount:x.amount};});
+}
+const net=(xs:AdditionalItem[])=>xs.reduce((n,x)=>n+(x.type==='add'?x.amount:-x.amount),0);
 async function compute(childId:string,month:string,week:number[]){const db=getFirestore(),ref=db.doc(`children/${childId}`),prev=previousMonth(month);const [child,versions,attendance]=await Promise.all([ref.get(),ref.collection('serviceVersions').get(),db.collection(`attendances/${childId}/days`).where('date','>=',prev+'-01').where('date','<=',monthDates(prev).at(-1)).get()]);if(!child.exists)throw Error('Không tìm thấy trẻ');return {childId,childName:String(child.get('name')??''),...calculate(month,week,versions.docs.map(d=>d.data() as Service),attendance.docs.map(d=>({...d.data(),date:d.id} as Attendance)))};}
 export const previewFeeCalculation=onCall({region},async r=>{await admin(r.auth?.uid);const month=validateMonth(r.data?.month),childId=id(r.data?.childId);try{return await compute(childId,month,weekdaysOf(r.data?.weekdays??defaultWeekdays));}catch(e){throw new HttpsError('failed-precondition',e instanceof Error?e.message:'Không thể tính học phí');}});
 // Atomic monthly publication: archive the live snapshot before replacing it.
@@ -27,7 +33,7 @@ async function publish(month:string,uid:string,restore?:number){
    for(let i=0;i<children.docs.length;i+=8)await Promise.all(children.docs.slice(i,i+8).map(async child=>{
     const previous=old.get(child.id)?.data();
     if(previous?.paymentStatus==='paid'){next.set(child.id,previous);return;}
-    try{const data=await compute(child.id,month,previous?.weekdays??defaultWeekdays);const adjustmentAmount=Number(previous?.adjustmentAmount??0);next.set(child.id,{...data,adjustmentAmount,adjustmentReason:previous?.adjustmentReason??'',totalAmount:data.totalAmount+adjustmentAmount,paymentStatus:'unpaid',createdAt:previous?.createdAt??FieldValue.serverTimestamp(),createdBy:previous?.createdBy??uid});}
+    try{const data=await compute(child.id,month,previous?.weekdays??defaultWeekdays);const adjustmentAmount=Number(previous?.adjustmentAmount??0);next.set(child.id,{...data,...(Array.isArray(previous?.additionalItems)?{additionalItems:previous.additionalItems}:{}),adjustmentAmount,adjustmentReason:previous?.adjustmentReason??'',totalAmount:data.totalAmount+adjustmentAmount,paymentStatus:'unpaid',createdAt:previous?.createdAt??FieldValue.serverTimestamp(),createdBy:previous?.createdBy??uid});}
     catch(e){failed.push({childId:child.id,name:String(child.get('name')??''),reason:e instanceof Error?e.message:'Không thể tính'});}
    }));
    if(failed.length)return {created:0,existing:current.size,failed,version:oldVersion};
@@ -50,7 +56,8 @@ export const getFeeVersionReceipts=onCall({region},async r=>{await admin(r.auth?
 // Recompute on the server; never trust totals submitted by the browser.
 export const updateFeeReceipt=onCall({region},async r=>{
  const uid=await admin(r.auth?.uid),month=validateMonth(r.data?.month),childId=id(r.data?.childId);
- const revision=r.data?.revision, adjustmentAmount=r.data?.adjustmentAmount??0, reason=typeof r.data?.reason==='string'?r.data.reason.trim():'';
+ const additionalItems=additional(r.data?.additionalItems);
+ const revision=r.data?.revision, adjustmentAmount=net(additionalItems), reason=typeof r.data?.reason==='string'?r.data.reason.trim():'';
  if(!Number.isSafeInteger(revision)||revision<1||!Number.isSafeInteger(adjustmentAmount)||Math.abs(adjustmentAmount)>1000000000||!reason||reason.length>500)throw new HttpsError('invalid-argument','Cần phiên bản phiếu, số tiền hợp lệ và lý do chỉnh sửa');
  let data:Awaited<ReturnType<typeof compute>>;
  try{data=await compute(childId,month,weekdaysOf(r.data?.weekdays));}catch(e){throw new HttpsError('failed-precondition',e instanceof Error?e.message:'Không thể tính học phí');}
@@ -60,9 +67,9 @@ export const updateFeeReceipt=onCall({region},async r=>{
   if(!old.exists)throw new HttpsError('not-found','Phiếu không tồn tại');
   if(old.get('paymentStatus')!=='unpaid')throw new HttpsError('failed-precondition','Không thể sửa phiếu đã thanh toán');
   if(old.get('revision')!==revision)throw new HttpsError('aborted','Phiếu đã thay đổi. Vui lòng mở lại');
-  const next={...data,adjustmentAmount,adjustmentReason:reason,totalAmount:data.totalAmount+adjustmentAmount,revision:revision+1};
+  const next={...data,additionalItems,adjustmentAmount,adjustmentReason:reason,totalAmount:data.totalAmount+adjustmentAmount,revision:revision+1};
   tx.update(ref,{...next,updatedAt:FieldValue.serverTimestamp(),updatedBy:uid});
-  tx.create(ref.collection('audit').doc(),{action:'edit',actor:uid,at:FieldValue.serverTimestamp(),reason,feeVersion:old.get('feeVersion')??1,before:{weekdays:old.get('weekdays'),totalAmount:old.get('totalAmount'),adjustmentAmount:old.get('adjustmentAmount')??0},after:{weekdays:next.weekdays,totalAmount:next.totalAmount,adjustmentAmount}});
+  tx.create(ref.collection('audit').doc(),{action:'edit',actor:uid,at:FieldValue.serverTimestamp(),reason,feeVersion:old.get('feeVersion')??1,before:{weekdays:old.get('weekdays'),totalAmount:old.get('totalAmount'),adjustmentAmount:old.get('adjustmentAmount')??0,additionalItems:old.get('additionalItems')??[]},after:{weekdays:next.weekdays,totalAmount:next.totalAmount,adjustmentAmount,additionalItems}});
   return next;
  });
 });
