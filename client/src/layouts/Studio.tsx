@@ -851,6 +851,7 @@ export function Studio({
   const { rows, loading, error } = useChildren(loc.pathname !== "/staff-attendance");
   const subs = useSubstitutes(
     ["/attendance", "/substitutes", "/teaching-hours"].includes(loc.pathname),
+    loc.pathname === "/staff-attendance",
   );
   const match = loc.pathname.match(/^\/children\/([^/]+)\//);
   const id = match?.[1];
