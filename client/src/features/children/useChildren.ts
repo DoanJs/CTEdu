@@ -1,3 +1,4 @@
+import {record} from '../../shared/performance/monitor';
 import {useEffect,useState} from 'react';
 import {collection,doc,onSnapshot} from 'firebase/firestore';
 import {db} from '../../app/firebase';
@@ -6,16 +7,16 @@ export type Service={version:number;mode:string;billingMode:string;dailyMinutes:
 export type Child={id:string;name:string;birthDate:string;status:'active'|'paused'|'ended';centerId:string;avatarUrl?:string;latestService?:Service};
 type Result={scope:string;rows:Child[];loading:boolean;error:string};
 type Entry={stop:()=>void;ready:boolean;failed:boolean;row?:Child};
-export function useChildren(){
+export function useChildren(enabled=true){
  const {user,profile}=useAuth();
  const uid=user?.uid;
  const global=!!profile?.globalPermissions?.includes('children.read');
- const scope=uid&&profile?.status==='active'?`${uid}:${global?'global':'scoped'}`:'';
+ const scope=enabled&&uid&&profile?.status==='active'?`${uid}:${global?'global':'scoped'}`:'';
  const [result,setResult]=useState<Result>({scope:'',rows:[],loading:true,error:''});
  useEffect(()=>{
   let alive=true;
   const started=performance.now();
-  const log=(stage:string,extra:Record<string,unknown>={})=>{if(stage==='query error')console.warn('[CTEdu children]',stage,{ms:Math.round(performance.now()-started),mode:global?'global':'scoped',...extra});else if(import.meta.env.VITE_DEBUG_CHILDREN==='true')console.info('[CTEdu children]',stage,{ms:Math.round(performance.now()-started),mode:global?'global':'scoped',...extra});};
+  const log=(stage:string,extra:Record<string,unknown>={})=>{if(['children snapshot','grants server snapshot','first child ready','all children settled','initial snapshot slow','query error'].includes(stage))record('children.'+stage,performance.now()-started,stage==='query error'?'error':extra.fromCache===true?'cache':'ok');if(stage==='query error')console.warn('[CTEdu children]',stage,{ms:Math.round(performance.now()-started),mode:global?'global':'scoped',...extra});else if(import.meta.env.VITE_DEBUG_CHILDREN==='true')console.info('[CTEdu children]',stage,{ms:Math.round(performance.now()-started),mode:global?'global':'scoped',...extra});};
   const publish=(rows:Child[],loading:boolean,error='')=>{if(alive)setResult({scope,rows,loading,error});};
   publish([],!!scope);
   if(!uid||!scope)return;

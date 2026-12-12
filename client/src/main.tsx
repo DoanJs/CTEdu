@@ -1,3 +1,5 @@
+import {installMonitor} from "./shared/performance/monitor";
+import {RouteMonitor} from "./shared/performance/RouteMonitor";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
@@ -8,11 +10,13 @@ import { App } from "./app/App";
 import "./shared/styles/global.css";
 import "./shared/styles/ctedu.css";
 
+installMonitor();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AuthProvider>
       <BrowserRouter>
         <ConfirmProvider>
+          <RouteMonitor />
           <App />
           <OperationFeedback />
         </ConfirmProvider>

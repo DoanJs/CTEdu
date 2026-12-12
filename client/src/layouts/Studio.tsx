@@ -1,5 +1,6 @@
-import { AssessmentHome } from "../features/assessment/AssessmentHome";
-import { FeeManagement } from "../features/finance/FeeManagement";
+import {timed} from "../shared/performance/monitor";
+
+
 import { FEATURES } from "../config/features";
 import {
   UsersRound,
@@ -25,26 +26,27 @@ import "./students.css";
 import { AppIcon } from "../shared/components/AppIcon";
 import { NotificationCenter } from "../features/notifications/NotificationCenter";
 import { Navigate, useNavigate } from "react-router-dom";
-import { MediaGallery } from "../features/media/MediaGallery";
-import { Administration } from "../features/administration/Administration";
+
+
 import {
   Substitutes,
   useSubstitutes,
   TeachingSummary,
 } from "../features/attendance/Substitutes";
-import { Attendance } from "../features/attendance/Attendance";
+
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../app/firebase";
-import { PendingWorkspace } from "../features/approvals/PendingWorkspace";
-import { Reports } from "../features/reports/Reports";
-import { Plans } from "../features/plans/Plans";
-import { TargetCart } from "../features/targetCart/TargetCart";
-import { TargetBank } from "../features/targetBank/TargetBank";
+
+
+
+
+
 import { useAuth } from "../features/auth/AuthProvider";
 import { useChildren, type Child } from "../features/children/useChildren";
-import { ChildEditor } from "../features/children/ChildrenPanel";
-import { useEffect, useState } from "react";
-import { StaffAttendancePage } from "../features/staffAttendance/StaffAttendancePage";
+
+import { lazy, Suspense, useEffect, useState } from "react";
+import { ModuleBoundary, ModuleLoading } from "../shared/performance/ModuleBoundary";
+
 import {
   Link,
   NavLink,
@@ -53,6 +55,18 @@ import {
   useParams,
   useLocation,
 } from "react-router-dom";
+const AssessmentHome = lazy(() => timed("module.AssessmentHome", () => import("../features/assessment/AssessmentHome")).then(m => ({ default: m.AssessmentHome })));
+const FeeManagement = lazy(() => timed("module.FeeManagement", () => import("../features/finance/FeeManagement")).then(m => ({ default: m.FeeManagement })));
+const MediaGallery = lazy(() => timed("module.MediaGallery", () => import("../features/media/MediaGallery")).then(m => ({ default: m.MediaGallery })));
+const Administration = lazy(() => timed("module.Administration", () => import("../features/administration/Administration")).then(m => ({ default: m.Administration })));
+const Attendance = lazy(() => timed("module.Attendance", () => import("../features/attendance/Attendance")).then(m => ({ default: m.Attendance })));
+const PendingWorkspace = lazy(() => timed("module.PendingWorkspace", () => import("../features/approvals/PendingWorkspace")).then(m => ({ default: m.PendingWorkspace })));
+const Reports = lazy(() => timed("module.Reports", () => import("../features/reports/Reports")).then(m => ({ default: m.Reports })));
+const Plans = lazy(() => timed("module.Plans", () => import("../features/plans/Plans")).then(m => ({ default: m.Plans })));
+const TargetCart = lazy(() => timed("module.TargetCart", () => import("../features/targetCart/TargetCart")).then(m => ({ default: m.TargetCart })));
+const TargetBank = lazy(() => timed("module.TargetBank", () => import("../features/targetBank/TargetBank")).then(m => ({ default: m.TargetBank })));
+const ChildEditor = lazy(() => timed("module.ChildEditor", () => import("../features/children/ChildrenPanel")).then(m => ({ default: m.ChildEditor })));
+const StaffAttendancePage = lazy(() => timed("module.StaffAttendancePage", () => import("../features/staffAttendance/StaffAttendancePage")).then(m => ({ default: m.StaffAttendancePage })));
 const names = [
   "Minh Khang",
   "Bảo Ngọc",
@@ -364,7 +378,7 @@ function Students({
         </div>
       )}
       {edit !== undefined && (
-        <ChildEditor child={edit} close={() => E(undefined)} />
+        <Suspense fallback={<ModuleLoading />}><ChildEditor child={edit} close={() => E(undefined)} /></Suspense>
       )}
     </section>
   );
@@ -718,7 +732,7 @@ function ChildPage({
         <ChevronRight className="ct-context-arrow" size={20} />
       </Link>
       {editing && profile?.globalPermissions.includes("children.update") && (
-        <ChildEditor key={id} child={child} close={() => setEditing(false)} />
+        <Suspense fallback={<ModuleLoading />}><ChildEditor key={id} child={child} close={() => setEditing(false)} /></Suspense>
       )}
       {section === "profile" ? (
         <section className="ct-profile-panel">
@@ -832,9 +846,9 @@ export function Studio({
   const { profile, user } = useAuth();
   const teacher = profile?.roleIds?.includes("teacher");
   const feeAccess = !!(preview && profile?.roleIds?.includes("admin"));
-  const { rows, loading, error } = useChildren();
   const navigate = useNavigate();
   const loc = useLocation();
+  const { rows, loading, error } = useChildren(loc.pathname !== "/staff-attendance");
   const subs = useSubstitutes(
     ["/attendance", "/substitutes", "/teaching-hours"].includes(loc.pathname),
   );
@@ -1113,7 +1127,7 @@ export function Studio({
             </div>
           </aside>
           <main className="content">
-            <Routes>
+            <ModuleBoundary resetKey={loc.pathname}><Suspense fallback={<ModuleLoading />}><Routes>
               <Route
                 path="/"
                 element={
@@ -1175,7 +1189,7 @@ export function Studio({
                   )
                 }
               />
-            </Routes>
+            </Routes></Suspense></ModuleBoundary>
           </main>
           <nav className="bottom-nav">
             {nav
