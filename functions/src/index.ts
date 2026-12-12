@@ -62,3 +62,5 @@ export {
   notifyStaffAttendanceCorrection
 } from "./staffAttendance/reminders";
 export {generateFeeReceipts,previewFeeCalculation,updateFeeReceipt,getFeeVersionHistory,getFeeVersionReceipts,restoreFeeVersion,setFeePayment,getFeeReceiptAudit} from "./finance/receipts";
+
+export {listCustomFeeReceipts,saveCustomFeeReceipt,setCustomFeePayment,getCustomFeeAudit} from './finance/customReceipts';

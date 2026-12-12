@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {Download,FileArchive,ReceiptText,X} from 'lucide-react';
-import type {Receipt} from './FeeManagement';
+import {feeItems,type Receipt} from './FeeManagement';
 import {operationError,toast} from '../../shared/components/OperationFeedback';
 const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n)+' đ';
 const month=(s:string)=>s.split('-').reverse().join('/');
@@ -16,13 +16,13 @@ async function render(r:Receipt){
  const planned=hours(items,r.plannedDays),absent=hours(absences,r.previousAbsentDays+(r.previousPartialDays??0));
  if(planned===null||absent===null)throw Error('Phiếu thiếu dữ liệu số giờ. Vui lòng tạo version học phí mới hoặc đối soát phiếu đã thanh toán trước khi xuất.');
  const fmt=(n:number)=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:4}).format(n);
- const rows=[{source:333,label:'Học sinh',value:r.childName},...(absent||r.deductionAmount?[{source:409,label:'Số giờ nghỉ tháng trước',value:fmt(absent)+' giờ'}]:[]),...(planned||r.grossAmount?[{source:485,label:'Số giờ can thiệp tháng mới',value:fmt(planned)+' giờ'}]:[]),...(adjustment?[{source:485,label:'Điều chỉnh khác',value:(adjustment>0?'+':'')+money(adjustment)}]:[])];
+ const rows=[{source:333,label:'Học sinh',value:r.childName},...(absent||r.deductionAmount?[{source:409,label:'Số giờ nghỉ tháng trước',value:fmt(absent)+' giờ'}]:[]),...(planned||r.grossAmount?[{source:485,label:'Số giờ can thiệp tháng mới',value:fmt(planned)+' giờ'}]:[]),...feeItems(r).filter(a=>a.amount!==0).map(a=>({source:485,label:a.name,value:(a.type==='add'?'+':'−')+money(a.amount)}))];
  const delta=(rows.length-3)*76;
  const c=document.createElement('canvas');c.width=img.width;c.height=Math.round((H+delta)*scale);const g=c.getContext('2d');if(!g)throw Error('Không hỗ trợ Canvas');g.scale(scale,scale);
  const slice=(x:number,y:number,w:number,h:number,dx=x,dy=y)=>g.drawImage(img,x*img.width/W,y*img.height/H,w*img.width/W,h*img.height/H,dx,dy,w,h);
  const fill=(x:number,y:number,w:number,h:number,color:string)=>{g.fillStyle=color;g.fillRect(x,y,w,h);};
  const text=(s:string,x:number,y:number,size:number,color:string,bold=false,align:CanvasTextAlign='left',max=1100)=>{g.font=`${bold?'600':'400'} ${size}px Arial, sans-serif`;g.fillStyle=color;g.textAlign=align;g.textBaseline='alphabetic';g.fillText(s,x,y,max);};
- const pixel=document.createElement('canvas');pixel.width=img.width;pixel.height=img.height;const pg=pixel.getContext('2d')!;pg.drawImage(img,0,0);const color=(x:number,y:number)=>{const d=pg.getImageData(Math.round(x*img.width/W),Math.round(y*img.height/H),1,1).data;return `rgb(${d[0]},${d[1]},${d[2]})`;};
+ const pixel=document.createElement('canvas');pixel.width=img.width;pixel.height=img.height;const pg=pixel.getContext('2d',{willReadFrequently:true})!;pg.drawImage(img,0,0);const color=(x:number,y:number)=>{const d=pg.getImageData(Math.round(x*img.width/W),Math.round(y*img.height/H),1,1).data;return `rgb(${d[0]},${d[1]},${d[2]})`;};
  slice(0,0,W,333);fill(395,239,210,35,color(400,238));text('THÁNG '+month(r.month),499,263,23,'#24567c',true,'center',210);
  rows.forEach((row,i)=>{const y=333+i*76;slice(0,409,W,76,0,y);fill(113,y+2,1248,70,color(500,440));slice(114,row.source+10,47,49,114,y+10);text(row.label,175,y+45,28,'#425c70',false,'left',680);text(row.value,1337,y+46,32,'#193950',true,'right',650);if(i<rows.length-1){fill(113,y+74,1246,2,'#dce8ef');}});
  // Preserve rounded top/bottom edges of the original table and all static artwork.
