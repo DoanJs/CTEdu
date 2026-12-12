@@ -64,3 +64,12 @@ export {
 export {generateFeeReceipts,previewFeeCalculation,updateFeeReceipt,getFeeVersionHistory,getFeeVersionReceipts,restoreFeeVersion,setFeePayment,getFeeReceiptAudit} from "./finance/receipts";
 
 export {listCustomFeeReceipts,saveCustomFeeReceipt,setCustomFeePayment,getCustomFeeAudit} from './finance/customReceipts';
+
+export {seedAssessmentDomains,listAssessmentFoundation} from "./assessment/foundation";
+
+export {listAssessmentBank,saveAssessmentDomain,saveAssessmentSuggestion,importAssessmentSuggestions} from "./assessment/bank";
+
+export {getAssessmentEditorOptions,getAssessmentDraft,saveAssessmentDraft} from "./assessment/editor";
+
+export {changeAssessmentStatus,listAssessmentHistory,getAssessmentVersion} from "./assessment/history";
+export { exportAssessmentDocument } from "./assessment/export";

@@ -1,0 +1,1 @@
+const fs=require('node:fs');const p='functions/src/index.ts';const line='export { exportAssessmentDocument } from "./assessment/export";';let s=fs.readFileSync(p,'utf8');if(!s.includes('./assessment/export'))fs.writeFileSync(p,s.trimEnd()+'\n'+line+'\n');console.log('Phase 07.5 applied.');
